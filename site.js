@@ -6,7 +6,6 @@
   const player = cinema.querySelector("video");
   const error = cinema.querySelector("p");
 
-  // Preview mode. No form, cookies or external registration endpoint.
   document.querySelectorAll("[data-registration]").forEach(button => {
     button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => notice.showModal());
@@ -32,6 +31,42 @@
     player.load();
   });
 
+  const story = document.querySelector("#story-player");
+  const storyTitle = story.querySelector("h2");
+  const stories = [...document.querySelectorAll("[data-story]")];
+  const video = story.querySelector("video");
+  const storyError = story.querySelector("p");
+  function openStory(button) {
+    if (story.open) return;
+    storyTitle.textContent = button.querySelector("b").textContent;
+    storyError.hidden = true;
+    video.poster = button.querySelector("img").src;
+    video.src = "media/" + button.id + ".mp4";
+    story.showModal();
+    video.play().catch(() => { if (video.error) storyError.hidden = false; });
+  }
+  stories.forEach(button => button.addEventListener("click", () => openStory(button)));
+  video.addEventListener("error", () => { if (story.open) storyError.hidden = false; });
+  story.addEventListener("close", () => {
+    video.pause();
+    video.removeAttribute("src");
+    video.removeAttribute("poster");
+    video.load();
+    if (stories.some(button => "#" + button.id === location.hash)) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  });
+
+  function linkedStory() {
+    const card = stories.find(button => "#" + button.id === location.hash);
+    if (card) {
+      card.scrollIntoView({ block: "center" });
+      openStory(card);
+    }
+  }
+  window.addEventListener("hashchange", linkedStory);
+  linkedStory();
+
   document.querySelectorAll("dialog").forEach(dialog => {
     dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", e => {
@@ -48,15 +83,9 @@
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
       appear.unobserve(target);
-      if (target.matches("[data-count]")) {
-        // The two demo counters use the sample values in the mockup.
-        target.textContent = "221";
-        [222, 223, 224].forEach((n, i) => setTimeout(() => { target.textContent = n; }, (i + 1) * 1000));
-      } else {
-        target.classList.add("entered");
-      }
+      target.classList.add("entered");
     }
   }, { threshold: 0.06 });
-  document.querySelectorAll("[data-count], .tickets, .lesson-middle li, .lesson-extras, .portraits a, .work, .receipt, .sample")
+  document.querySelectorAll(".tickets, .lesson-middle li, .lesson-extras, .portraits button, .work, .receipt, .sample")
     .forEach(el => appear.observe(el));
 })();

@@ -1,6 +1,6 @@
 /* The 390 × 304 composition scales as a single unit. */
 .reel {
-  width: min(100%, 570px);
+  width: 100%;
   aspect-ratio: 390 / 304;
   position: relative;
   margin-inline: auto;
@@ -88,43 +88,10 @@
 .reel .reel__prev { left: 0; }
 .reel .reel__next { right: 0; }
 .reel .reel__toggle {
-  left: 62.56410256%;
-  top: 82.89473684%;
-  width: 27.17948718%;
-  height: 14.47368421%;
-  min-height: 44px;
-  transform: translateY(-50%);
-  border-radius: 100px;
-  z-index: 4;
+  inset: 6.57894737% 27.69230769%;
+  border-radius: 13.79310345% / 9.09090909%;
 }
-.reel .reel__badge {
-  background: #bbf4e9;
-  color: #063d38;
-  width: 100%;
-  aspect-ratio: 106 / 36;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  gap: 2.05cqw;
-  border-radius: 100px;
-  box-shadow: 0 2px 6px rgb(5 38 32 / 25%);
-  box-shadow: 0 .64cqw 1.32cqw rgb(5 38 32 / 25%);
-  transform: rotate(3deg);
-  font-family: Onest, "Segoe UI", Arial, sans-serif;
-  font-size: 15.5px;
-  font-size: 3.97436cqw;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-}
-.reel .reel__badge svg { flex: none; width: 13.2075%; height: auto; fill: currentColor; }
-.reel[data-playing] .reel__play, .reel:not([data-playing]) .reel__pause { display: none; }
 .reel button:focus-visible { outline: 3px solid #00675e; outline-offset: -4px; }
-.reel .reel__toggle:focus-visible { outline: none; }
-.reel .reel__toggle:focus-visible .reel__badge { outline: 3px solid #00675e; outline-offset: 2px; }
 .reel .reel__status {
   position: absolute;
   width: 1px;

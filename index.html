@@ -8,11 +8,11 @@
   <title>Створюй AI-мультфільми · Безкоштовний урок з Женею Коваленко</title>
   <meta name="description" content="Безкоштовний онлайн-урок з Женею Коваленко про створення AI-мультфільмів для компаній та експертів. Програма, приклади робіт та історії учениць.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="reel.css">
-  <link rel="stylesheet" href="middle.css">
-  <script src="reel.js" defer></script>
-  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="site.css?v=mobile3">
+  <link rel="stylesheet" href="reel.css?v=mobile3">
+  <link rel="stylesheet" href="middle.css?v=mobile3">
+  <script src="reel.js?v=mobile3" defer></script>
+  <script src="site.js?v=mobile3" defer></script>
 </head>
 <body>
 <main>
@@ -41,19 +41,13 @@
     </div>
     <button class="reel__prev" type="button" aria-label="Попередній мультфільм" hidden></button>
     <button class="reel__next" type="button" aria-label="Наступний мультфільм" hidden></button>
-    <button class="reel__toggle" type="button" aria-label="Відтворити мультфільм" hidden>
-      <span class="reel__badge" aria-hidden="true">
-        <svg class="reel__pause" width="14" height="16" viewBox="0 0 14 16" fill="currentColor" focusable="false"><rect x="1" y="1.5" width="3.8" height="13" rx="1.4"/><rect x="7.7" y="1.5" width="3.8" height="13" rx="1.4"/></svg>
-        <svg class="reel__play" width="14" height="16" viewBox="0 0 14 16" fill="currentColor" focusable="false"><path d="M1 2.2a1.1 1.1 0 0 1 1.68-.95l10 5.8a1.1 1.1 0 0 1 0 1.9l-10 5.8A1.1 1.1 0 0 1 1 13.8Z"/></svg>
-        <span class="reel__count">01 / 09</span>
-      </span>
-    </button>
+    <button class="reel__toggle" type="button" aria-label="Відтворити мультфільм" hidden></button>
   </div>
   <span class="reel__status" role="status" aria-atomic="true"></span>
 </div>
       <div class="hero-action">
         <button class="cta" type="button" data-registration>Зареєструватись безкоштовно</button>
-        <p class="places" title="Приклад лічильника з макета"><span>Демо</span> Вже зареєструвалися <b data-count>224</b> / 250 учасників</p>
+
       </div>
     </div>
   </section>
@@ -214,7 +208,7 @@
       <div class="results-action">
         <h3>AI-контент — ринок, який <br>зростає щодня</h3>
         <button class="cta" type="button" data-registration>Хочу на безкоштовний урок</button>
-        <p class="places" title="Приклад лічильника з макета"><span>Демо</span> Вже зареєструвалися <b data-count>224</b> / 250 учасників</p>
+
       </div>
     </div>
   </section>
@@ -223,22 +217,22 @@
     <div class="wrap">
       <h2 id="stories-heading">Вони змогли — <br><span>зможеш і ти!</span></h2>
       <div class="portraits">
-        <a href="https://www.youtube.com/watch?v=QNkdHQvzwi8" target="_blank" rel="noopener noreferrer">
-          <div><img src="assets/story-1.webp" loading="lazy" alt=""><i class="play"></i></div>
-          <b>Карина · Іспанія</b><span>Дивитись на YouTube ↗</span>
-        </a>
-        <a href="https://www.youtube.com/watch?v=mH9OYCNrzuo" target="_blank" rel="noopener noreferrer">
-          <div><img src="assets/story-2.webp" loading="lazy" alt=""><i class="play"></i></div>
-          <b>Світлана · Чехія</b><span>Дивитись на YouTube ↗</span>
-        </a>
-        <a href="https://www.youtube.com/watch?v=-lwIwkqzOPQ" target="_blank" rel="noopener noreferrer">
-          <div><img src="assets/story-3.webp" loading="lazy" alt=""><i class="play"></i></div>
-          <b>Ольга · Майнц</b><span>Дивитись на YouTube ↗</span>
-        </a>
-        <a href="https://www.youtube.com/watch?v=8Pl7gMs3Io8" target="_blank" rel="noopener noreferrer">
-          <div><img src="assets/story-4.webp" loading="lazy" alt=""><i class="play"></i></div>
-          <b>Наталія</b><span>Дивитись на YouTube ↗</span>
-        </a>
+        <button type="button" id="story-1" data-story aria-haspopup="dialog">
+          <span class="portrait"><img src="assets/story-1.webp" loading="lazy" alt=""><i class="play"></i></span>
+          <b>Карина · Іспанія</b><span class="watch">Дивитись відгук</span>
+        </button>
+        <button type="button" id="story-2" data-story aria-haspopup="dialog">
+          <span class="portrait"><img src="assets/story-2.webp" loading="lazy" alt=""><i class="play"></i></span>
+          <b>Світлана · Чехія</b><span class="watch">Дивитись відгук</span>
+        </button>
+        <button type="button" id="story-3" data-story aria-haspopup="dialog">
+          <span class="portrait"><img src="assets/story-3.webp" loading="lazy" alt=""><i class="play"></i></span>
+          <b>Ольга · Майнц</b><span class="watch">Дивитись відгук</span>
+        </button>
+        <button type="button" id="story-4" data-story aria-haspopup="dialog">
+          <span class="portrait"><img src="assets/story-4.webp" loading="lazy" alt=""><i class="play"></i></span>
+          <b>Наталія</b><span class="watch">Дивитись відгук</span>
+        </button>
       </div>
     </div>
   </section>
@@ -304,9 +298,17 @@
   <h2 id="notice-title">Реєстрацію ще не відкрито</h2>
   <button type="button" data-close autofocus>Зрозуміло</button>
 </dialog>
+<dialog id="story-player" aria-labelledby="story-title">
+  <header>
+    <h2 id="story-title"></h2>
+    <button type="button" data-close autofocus aria-label="Закрити відео">×</button>
+  </header>
+  <video playsinline controls preload="none" controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback></video>
+  <p role="alert" hidden>Не вдалося завантажити відео.</p>
+</dialog>
 <dialog id="cinema" aria-label="Перегляд мультфільму">
   <button type="button" data-close autofocus aria-label="Закрити відео">×</button>
-  <video playsinline muted controls loop preload="none"></video>
+  <video playsinline muted controls loop preload="none" controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback></video>
   <p role="alert" hidden>Не вдалося завантажити відео.</p>
 </dialog>
 </body>

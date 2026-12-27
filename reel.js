@@ -11,7 +11,7 @@
     const find = name => root.querySelector(".reel__" + name);
     const stage = find("stage");
     const prev = find("prev"), next = find("next"), toggle = find("toggle");
-    const status = find("status"), count = find("count");
+    const status = find("status");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let index = 0, shown = -1, wanted = !reduced.matches;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
@@ -46,10 +46,8 @@
     }
     function controls(i) {
       shown = i;
-      count.textContent = number(i) + " / 09";
       const phrase = wanted ? "Призупинити" : "Відтворити";
       toggle.setAttribute("aria-label", phrase + " мультфільм " + (i + 1) + " із " + total);
-      toggle.title = phrase;
       root.toggleAttribute("data-playing", wanted);
     }
     function position(offset) {
@@ -164,7 +162,7 @@
     });
 
     stage.addEventListener("pointerdown", e => {
-      if (!e.isPrimary || e.button !== 0 || moving || toggle.contains(e.target)) return;
+      if (!e.isPrimary || e.button !== 0 || moving) return;
       drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:performance.now(),
               stride:Math.max(1, stage.clientWidth * 155 / 390), active:false, offset:0};
     });
