@@ -78,6 +78,61 @@
     });
   });
 
+  // The three short takes play only while the editor is in view.
+  function initScenes(studio) {
+    const video = studio.querySelector("video");
+    const screen = studio.querySelector(".screen");
+    const cuts = [...studio.querySelectorAll("[data-clip]")];
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let active = 0, wanted = !motion.matches, visible = false, attempt = 0;
+    function paint() {
+      const t = video.duration > 0 ? video.currentTime / video.duration : 0;
+      studio.style.setProperty("--position", ((active + t) * 100 / cuts.length) + "%");
+    }
+    function sync() {
+      const id = ++attempt;
+      const shouldPlay = wanted && visible && !document.hidden;
+      screen.setAttribute("aria-label", shouldPlay ? "Поставити відео на паузу" : "Відтворити відео");
+      if (!shouldPlay) {
+        video.pause();
+        studio.removeAttribute("data-playing");
+        return;
+      }
+      if (!video.getAttribute("src")) video.src = "media/clip-" + cuts[active].dataset.clip + ".mp4";
+      video.muted = true;
+      video.play().catch(() => {
+        if (id === attempt) { wanted = false; sync(); }
+      });
+    }
+    function select(index, manual) {
+      ++attempt;
+      active = index;
+      for (const cut of cuts) cut.setAttribute("aria-pressed", cut === cuts[index] ? "true" : "false");
+      video.poster = cuts[index].querySelector("img").src;
+      video.src = "media/clip-" + cuts[index].dataset.clip + ".mp4";
+      if (manual) wanted = true;
+      paint();
+      sync();
+    }
+    cuts.forEach((button, i) => button.addEventListener("click", () => select(i, true)));
+    screen.addEventListener("click", () => { wanted = !wanted; sync(); });
+    video.addEventListener("timeupdate", paint);
+    video.addEventListener("playing", () => studio.setAttribute("data-playing", ""));
+    video.addEventListener("ended", () => {
+      if (motion.matches) { wanted = false; sync(); }
+      else select((active + 1) % cuts.length, false);
+    });
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener?.("change", () => { if (motion.matches) { wanted = false; sync(); } });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].intersectionRatio >= .25;
+        sync();
+      }, {threshold:[0,.25]}).observe(screen);
+    } else { visible = true; sync(); }
+  }
+  document.querySelectorAll(".studio").forEach(initScenes);
+
   if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const appear = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {

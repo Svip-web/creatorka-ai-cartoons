@@ -8,11 +8,11 @@
   <title>Створюй AI-мультфільми · Безкоштовний урок з Женею Коваленко</title>
   <meta name="description" content="Безкоштовний онлайн-урок з Женею Коваленко про створення AI-мультфільмів для компаній та експертів. Програма, приклади робіт та історії учениць.">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="site.css?v=mobile3">
-  <link rel="stylesheet" href="reel.css?v=mobile3">
-  <link rel="stylesheet" href="middle.css?v=mobile3">
-  <script src="reel.js?v=mobile3" defer></script>
-  <script src="site.js?v=mobile3" defer></script>
+  <link rel="stylesheet" href="site.css?v=film4">
+  <link rel="stylesheet" href="reel.css?v=film4">
+  <link rel="stylesheet" href="middle.css?v=film4">
+  <script src="reel.js?v=film4" defer></script>
+  <script src="site.js?v=film4" defer></script>
 </head>
 <body>
 <main>
@@ -61,7 +61,7 @@
     </div>
   </div>
 
-  <section class="bonus" aria-labelledby="bonus-heading">
+  <section id="bonus-lessons" class="bonus" aria-labelledby="bonus-heading">
     <div class="wrap">
       <div class="bonus-heading">
         <p class="tag">Твій бонус</p>
@@ -71,11 +71,11 @@
       <div class="tickets">
         <button type="button" class="pass" data-registration>
             <span class="thumbnail"><img src="assets/lesson-1.webp" loading="lazy" alt=""><i class="play"></i></span>
-            <span class="pass-name"><small>Урок 1</small>Хто такі AI-креатори</span>
+            <span class="pass-name"><small>Урок 1</small>Хто такі <span class="ai-name">AI-креатори</span></span>
           </button>
         <button type="button" class="pass" data-registration>
             <span class="thumbnail"><img src="assets/lesson-2.webp" loading="lazy" alt=""><i class="play"></i></span>
-            <span class="pass-name"><small>Урок 2</small>Хто й за що платить AI-креаторам</span>
+            <span class="pass-name"><small>Урок 2</small>Хто й за що платить <span class="ai-name">AI-креаторам</span></span>
           </button>
       </div>
       <div class="bonus-action">
@@ -114,55 +114,82 @@
 
 <section id="program" class="lesson-middle lesson-program" aria-labelledby="program-heading">
   <div class="wrap">
-    <h2 id="program-heading">На ефірі <br class="lesson-break"><span>дізнаєшся</span></h2>
+    <header class="program-title">
+      <h2 id="program-heading">На ефірі <br><span>дізнаєшся</span></h2>
+      <div class="rushes" aria-hidden="true">
+        <img loading="lazy" src="media/clip-02.jpg" alt="">
+        <img loading="lazy" src="media/clip-09.jpg" alt="">
+        <img loading="lazy" src="media/clip-07.jpg" alt="">
+      </div>
+    </header>
     <ol class="lesson-topics" role="list">
       <li>
-        <h3>Хто така <br class="lesson-break">AI-креаторка <br class="lesson-break">і скільки вона заробляє</h3>
-        <p><strong>За одну роботу</strong> заробляє, стільки скільки на касі заробляють за місяць.</p>
+        <h3>Хто така <em>AI-креаторка</em> і скільки вона заробляє</h3>
+        <p><strong>За одну роботу</strong> заробляє стільки, скільки на касі заробляють за місяць.</p>
       </li>
       <li>
-        <h3>Чому <br class="lesson-break">AI-мультфільми — найперспективніша ніша 2027 року</h3>
-        <p>Їх вже в 2026 році замовляють піцерії, салони краси й <strong>великі бренди</strong>.</p>
+        <h3>Чому AI-мультфільми&nbsp;— найперспективніша ніша <em>2027 року</em></h3>
+        <p>Їх вже в 2026 році замовляють піцерії, салони краси й <strong>великі бренди.</strong></p>
       </li>
       <li class="lesson-price">
-        <img loading="lazy" decoding="async" src="assets/work-01.webp" alt="" width="98" height="115">
-        <h3>Чому бізнес платить від <b>100–600€</b> <span>за один мультфільм</span></h3>
+        <img loading="lazy" src="media/clip-01.jpg" alt="">
+        <h3>Чому бізнес платить від <b>100–600€</b> за один мультфільм</h3>
         <p>А в тебе на нього піде кілька годин.</p>
       </li>
       <li class="lesson-remote">
-        <h3>Як опанувати професію і <br class="lesson-break">працювати віддалено</h3>
-        <p>Власні клієнти або <strong>робота в європейській компанії</strong>.</p>
+        <h3>Як опанувати професію і <em>працювати віддалено</em></h3>
+        <p>Власні клієнти або <strong>робота в європейській компанії.</strong></p>
+        <img src="assets/studio.webp" loading="lazy" width="480" height="320" alt="Монтаж AI-мультфільму на ноутбуці">
       </li>
       <li class="lesson-practice">
-        <h3>Практика: як створюються AI-мультфільми</h3>
-        <button type="button" class="lesson-film" data-work="5" aria-label="Переглянути приклад AI-мультфільму">
-          <img loading="lazy" decoding="async" src="assets/work-06.webp" alt="" width="102" height="97">
-          <img loading="lazy" decoding="async" src="assets/work-05.webp" alt="" width="102" height="97">
-          <img loading="lazy" decoding="async" src="assets/work-08.webp" alt="" width="102" height="97">
-        </button>
+        <h3>Практика: як створюються <em>AI-мультфільми</em></h3>
         <p><strong>Від ідеї до готового відео</strong> — на твоїх очах в онлайн-ефірі.</p>
+        <div class="studio" role="group" aria-label="Приклади анімації">
+          <button class="screen" type="button" aria-label="Відтворити відео">
+            <video data-scene muted playsinline preload="none" poster="media/clip-07.jpg" aria-hidden="true"></video>
+            <i class="play"></i>
+          </button>
+          <div class="cuts">
+            <button type="button" data-clip="07" aria-label="Кошеня на кухні" aria-pressed="true"><img loading="lazy" src="media/clip-07.jpg" alt=""></button>
+            <button type="button" data-clip="03" aria-label="Снігове сафарі" aria-pressed="false"><img loading="lazy" src="media/clip-03.jpg" alt=""></button>
+            <button type="button" data-clip="08" aria-label="Пожежник" aria-pressed="false"><img loading="lazy" src="media/clip-08.jpg" alt=""></button>
+          </div>
+          <span class="timeline" aria-hidden="true"></span>
+        </div>
       </li>
       <li class="lesson-examples">
-        <h3>Кейси учениць: від нуля до стабільного доходу</h3>
+        <h3>Кейси учениць: від нуля до <em>стабільного доходу</em></h3>
         <div class="lesson-results">
-          <p><b>Мама в декреті —</b> <strong>перші 320 €</strong> за 30 днів.</p>
-          <p><b>SMM менеджер</b> <strong>+400 €</strong> на місяць.</p>
+          <p>Мама в декреті — <strong><small>перші</small> 320 €</strong> за 30 днів.</p>
+          <p>SMM менеджер <strong>+400 €</strong> на місяць.</p>
         </div>
       </li>
       <li>
-        <h3>Як заробляти на AI-мультфільмах ще більше</h3>
+        <h3>Як заробляти на <span class="unbroken">AI-мультфільмах</span> <em>ще більше</em></h3>
         <p><strong>10+ трендових тем</strong>, що набирають зараз охвати органічно.</p>
       </li>
       <li>
-        <h3>Як працювати з будь-якої точки світу та бути незалежною</h3>
+        <h3>Як працювати з <span class="unbroken">будь-якої</span> точки світу та <em>бути незалежною</em></h3>
         <p><strong>Година-дві на день</strong>, дохід у євро і без звільнення з основної роботи.</p>
       </li>
     </ol>
-    <aside class="lesson-extras">
-      <h3>Бонуси тим, хто залишиться до кінця ефіру</h3>
-      <p><strong>Готові промпти</strong> для першого мультфільму за вечір + <strong>шаблон повідомлення</strong>, з яким учениці отримують перших клієнтів.</p>
-      <h3>Шанс потрапити в команду</h3>
-      <p>Найкращих учениць я особисто відбираю у <strong>віддалену команду</strong> своєї AI-агенції в Іспанії.</p>
+    <aside class="lesson-extras" id="bonuses" aria-labelledby="perks-heading">
+      <h3 id="perks-heading">Бонуси тим, хто <span>залишиться до кінця ефіру</span></h3>
+      <div class="perks">
+        <div class="perk">
+          <div class="perk-art" aria-hidden="true"><img src="assets/prompt-set.svg" alt="" width="100" height="100"></div>
+          <p><strong>Готові промпти</strong> для першого мультфільму за вечір</p>
+        </div>
+        <span class="plus">+</span>
+        <div class="perk">
+          <div class="perk-art" aria-hidden="true"><img src="assets/message.svg" alt="" width="100" height="100"></div>
+          <p><strong>Шаблон повідомлення</strong> з яким учениці отримують перших клієнтів.</p>
+        </div>
+      </div>
+      <div class="invitation">
+        <h3>Шанс потрапити в команду</h3>
+        <p>Найкращих учениць я особисто відбираю у <strong>віддалену команду</strong> своєї AI-агенції в Іспанії.</p>
+      </div>
     </aside>
   </div>
 </section>
@@ -281,11 +308,11 @@
         <div class="stub">
           <button type="button" class="pass" data-registration>
             <span class="thumbnail"><img src="assets/lesson-1.webp" loading="lazy" alt=""><i class="play"></i></span>
-            <span class="pass-name"><small>Урок 1</small>Хто такі AI-креатори</span>
+            <span class="pass-name"><small>Урок 1</small>Хто такі <span class="ai-name">AI-креатори</span></span>
           </button>
           <button type="button" class="pass" data-registration>
             <span class="thumbnail"><img src="assets/lesson-2.webp" loading="lazy" alt=""><i class="play"></i></span>
-            <span class="pass-name"><small>Урок 2</small>Хто й за що платить AI-креаторам</span>
+            <span class="pass-name"><small>Урок 2</small>Хто й за що платить <span class="ai-name">AI-креаторам</span></span>
           </button>
         </div>
       </div>
