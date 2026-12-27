@@ -38,8 +38,8 @@
     button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => {
       const base = "assets/work-" + button.dataset.work.padStart(2, "0");
-      player.poster = button.querySelector("img").src;
-      player.src = base + ".mp4";
+      player.poster = button.querySelector("video").poster;
+      player.src = base + ".mp4?v=aqua10";
       error.hidden = true;
       cinema.showModal();
       player.play().catch(() => { if (player.error) error.hidden = false; });
@@ -63,7 +63,7 @@
     if (story.open) return;
     storyTitle.textContent = button.querySelector("b").innerText.replace("\n", " · ");
     storyError.hidden = true;
-    video.poster = button.querySelector("img").src;
+    video.poster = button.querySelector("video").poster;
     video.src = "media/" + button.id + ".mp4";
     story.showModal();
     video.play().catch(() => { if (video.error) storyError.hidden = false; });
@@ -136,6 +136,49 @@
       wanted = false;
     }
     reflect();
+  }
+
+
+  // Gallery and review tiles are silent, and only load when on screen.
+  const inline = [...document.querySelectorAll(".autoclip")];
+  const visibleClips = new Set();
+  function syncTiles() {
+    const covered = document.hidden || !!document.querySelector("dialog[open]");
+    for (const item of inline) {
+      if (!visibleClips.has(item) || covered || reduced.matches) {
+        item.pause();
+        continue;
+      }
+      if (!item.getAttribute("src")) item.src = item.dataset.src;
+      item.muted = true;
+      item.play().catch(() => {}); // Low Power Mode can block autoplay. The poster remains tappable.
+    }
+  }
+  if ("IntersectionObserver" in window) {
+    const inFrame = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (e.isIntersecting) visibleClips.add(e.target);
+        else visibleClips.delete(e.target);
+      }
+      syncTiles();
+    });
+    inline.forEach(item => {
+      item.autoplay = false;
+      inFrame.observe(item);
+      if (!item.loop) {
+        const repeat = () => {
+          if (!visibleClips.has(item)) return;
+          item.currentTime = 6.5;
+          syncTiles();
+        };
+        item.addEventListener("timeupdate", () => { if (item.currentTime >= 12.4) repeat(); });
+        item.addEventListener("ended", repeat);
+      }
+    });
+    const dialogs = new MutationObserver(syncTiles);
+    document.querySelectorAll("dialog").forEach(d => dialogs.observe(d,{attributes:true,attributeFilter:["open"]}));
+    document.addEventListener("visibilitychange", syncTiles);
+    reduced.addEventListener?.("change", syncTiles);
   }
 
   // The three short takes play only while the editor is in view.
