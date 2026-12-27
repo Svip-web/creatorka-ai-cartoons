@@ -102,7 +102,7 @@
   });
 
 
-  // Both sets use the original four-second lesson previews.
+  // Short, silent previews only play when the lesson is visible.
   const lessonClips = document.querySelectorAll("[data-lesson]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   for (const button of lessonClips) {
@@ -111,7 +111,7 @@
     let wanted = !reduced.matches, visible = false;
     function reflect() {
       button.setAttribute("aria-pressed", String(!clip.paused));
-      button.setAttribute("aria-label", (clip.paused ? "Відтворити уривок. " : "Призупинити уривок. ") + name);
+      button.setAttribute("aria-label", (clip.paused ? "Відтворити прев’ю. " : "Призупинити прев’ю. ") + name);
     }
     function sync() {
       if (!wanted || document.hidden || !visible) clip.pause();

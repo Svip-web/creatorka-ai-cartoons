@@ -6,7 +6,8 @@
 }
 :root {
   --ink:#191e20;
-  --teal:#176a63;
+  --teal:#243c3b;
+  --mist:#d2eee9;
   --pale:#fff;
   --paper:#f5f6f5;
   --body:#454b4e;
@@ -26,7 +27,7 @@ button { background:transparent; border:0; padding:0 }
 :focus-visible { outline:3px solid #00847b; outline-offset:4px }
 strong { color:var(--ink); font-weight:700 }
 h2 { font-weight:800; font-size:clamp(26px,8.72cqw,36px); line-height:1.06; letter-spacing:-.043em }
-h2 span { color:var(--teal) }
+h2 span { color:var(--ink); background:linear-gradient(transparent 67%,var(--mist) 67%,var(--mist) 94%,transparent 94%); box-decoration-break:clone; -webkit-box-decoration-break:clone }
 .wrap { width:calc(100% - 40px); margin-inline:auto }
 .cta {
   width:min(100%,346px);
@@ -56,16 +57,22 @@ h2 span { color:var(--teal) }
 .cta:active { transform:scale(.98) }
 .hero { background:var(--pale); text-align:center }
 .hero-grid { padding-block:20px 28px; margin:auto }
-.hero header { display:flex; align-items:center; text-align:left; margin:auto; width:calc(100% - 40px); gap:9px; font-size:clamp(11px,3.2cqw,14px); line-height:1.42; font-weight:500; letter-spacing:-.02em }
-.hero header img { border-radius:50%; flex:none; width:9.5cqw; height:9.5cqw }
-.hero header b { font-weight:750 }
-.airtime { display:grid; justify-items:center; margin-left:auto; flex-shrink:0; padding:7px 11px; border-radius:12px; background:var(--ink); color:white; line-height:1.18 }
-.airtime time { display:flex; align-items:center; gap:5px; font-size:clamp(12px,3.7cqw,17px); font-weight:700; letter-spacing:-.02em; white-space:nowrap }
-.airtime time + time { font-size:clamp(15px,4.5cqw,20px); margin-top:3px; letter-spacing:-.035em }
-.airtime svg { width:1.07em; height:1.07em }
-.pitch { margin-top:22px }
+
+.hero header {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:15px 11px;
+  text-align:left; width:calc(100% - 40px); margin:auto; font-size:clamp(13px,3.68cqw,16px);
+  line-height:1.4; letter-spacing:-.022em; color:var(--body)
+}
+.hero header img { border-radius:50%; width:44px; height:44px }
+.hero header b { color:var(--ink); font-weight:720 }
+.airtime { flex:0 0 83cqw; display:flex; justify-content:center; align-items:center; gap:12px; color:var(--ink) }
+.airtime::before,.airtime::after { content:""; flex:1; height:1px; background:var(--line) }
+.airtime time { display:flex; align-items:center; gap:7px; font-size:clamp(15px,4.65cqw,21px); font-weight:720; letter-spacing:-.032em; white-space:nowrap }
+.airtime time + time { border-left:1px solid #c9cecc; line-height:1.05; padding-left:12px }
+.airtime svg { width:1.1em; height:1.1em; color:var(--red) }
+.pitch { margin-top:18px }
 h1 { font-size:clamp(32px,10.26cqw,49px); font-weight:700; line-height:1.08; letter-spacing:-.045em }
-h1 span { display:block; color:var(--teal); font-size:1.075em; font-weight:800; line-height:1.1; white-space:nowrap; letter-spacing:-.045em }
+h1 span { display:block; width:fit-content; margin:4px auto 0; padding:0 .16em .055em; border-radius:.17em; color:#1a3231; background:var(--mist); font-size:1.04em; font-weight:800; line-height:1.1; white-space:nowrap; letter-spacing:-.045em }
 .pitch p { margin:13px auto 14px; font-size:clamp(13px,4.23cqw,20px); line-height:1.33; letter-spacing:-.026em; font-weight:500 }
 .pitch strong { font-weight:800 }
 .hero-action { margin:11px 20px 0 }
@@ -87,7 +94,7 @@ h1 span { display:block; color:var(--teal); font-size:1.075em; font-weight:800; 
 .pass { display:flex; flex-direction:column; width:100%; gap:12px; text-align:left; min-width:0 }
 .pass-name { display:flex; align-items:center; gap:12px; font-size:clamp(16px,4.9cqw,22px); font-weight:720; letter-spacing:-.032em; line-height:1.16; text-wrap:balance }
 .pass-name small { flex:none; font-size:12px; letter-spacing:.01em; font-weight:680; background:var(--ink); color:white; border-radius:7px; padding:7px 12px }
-.thumbnail { display:block; position:relative; width:100%; overflow:hidden; aspect-ratio:9/5; border-radius:14px; background:white }
+.thumbnail { display:block; position:relative; width:100%; overflow:hidden; aspect-ratio:16/9; border-radius:14px; background:white }
 .thumbnail::after { content:""; position:absolute; inset:0; border-radius:inherit; border:1px solid #10151614 }
 .thumbnail video,.sample img,.portraits img,.work img { display:block; position:absolute; width:100%; height:100%; inset:0; object-fit:cover; transition:transform .4s }
 .thumbnail video { pointer-events:none }
@@ -143,12 +150,12 @@ dialog::backdrop { background:rgb(2 24 22 / .69); backdrop-filter:blur(6px) }
 #cinema button { position:absolute; right:12px; top:12px; z-index:3; background:#092723dc; width:44px; height:44px; color:white; font:30px/1 Onest,sans-serif; border-radius:50% }
 #cinema p, #story-player p { position:absolute; left:4px; top:45%; right:4px; text-align:center }
 @media(max-width:360px) {
-  .hero header { width:calc(100% - 30px); gap:6px }
+  .hero header { width:calc(100% - 30px); column-gap:8px }
   .hero-action { margin-inline:14px }
   .cta { min-height:54px; padding-left:14px }
   .cta::after { width:30px; height:30px }
   .overview { padding-inline:0 }
-  .airtime { padding:6px 8px }
+  .airtime { gap:10px }
   .portraits b { left:10px }
   .portraits .play { right:9px }
   .portfolio .wrap { width:calc(100% - 30px) }

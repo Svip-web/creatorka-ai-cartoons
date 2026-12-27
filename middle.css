@@ -45,50 +45,39 @@
 }
 .rushes::after { top:auto; bottom:3px }
 .rushes img { flex:1; width:0; height:100%; border-radius:2px }
-.lesson-program .lesson-topics {
-  --rail:35px;
-  margin:0 -2px; background:white; border-radius:18px;
-  padding-block:5px; overflow:hidden
+
+.lesson-program .lesson-topics { display:grid; gap:12px }
+.lesson-topics > li {
+  counter-increment:lesson; padding:21px 18px 22px 61px;
+  background:white; border-radius:17px; overflow:hidden
 }
-.lesson-topics > li { counter-increment:lesson; padding:21px 17px 21px calc(var(--rail) + 27px) }
 .lesson-topics > li::before {
-  position:absolute; top:19px; left:var(--rail); transform:translateX(-50%); z-index:2; content:counter(lesson,decimal-leading-zero);
+  position:absolute; top:18px; left:17px; content:counter(lesson,decimal-leading-zero);
   display:grid; place-items:center; width:32px; height:32px; border-radius:50%;
-  background:#eef1f0; color:#3b4948; font-size:13px; font-weight:750; font-variant-numeric:tabular-nums;
-  box-shadow:0 0 0 4px white
+  background:#eaf3f1; color:#284644; font-size:13px; font-weight:750; font-variant-numeric:tabular-nums;
 }
-.lesson-topics > li:where(:not(:last-child))::after {
-  content:""; position:absolute; top:48px; bottom:-18px; width:2px; left:calc(var(--rail) - 1px);
-  background:var(--line)
-}
-.lesson-topics > li:nth-child(2),.lesson-topics > li:nth-child(5),.lesson-topics > li:last-child { padding-top:10px }
-.lesson-topics > li:nth-child(2)::before,.lesson-topics > li:nth-child(5)::before,.lesson-topics > li:last-child::before { top:8px }
-.lesson-topics > li:nth-child(2)::after,.lesson-topics > li:nth-child(5)::after { top:40px; bottom:0 }
-.lesson-topics > li:last-child { padding-bottom:25px }
 .lesson-topics h3 { font-size:clamp(17px,5.15cqw,23px); line-height:1.13; letter-spacing:-.035em; text-wrap:pretty }
-.lesson-topics h3 em { color:var(--accent); font-style:normal }
+.lesson-topics h3 em { color:inherit; font-style:normal }
 .lesson-topics p,.lesson-extras p { margin-top:9px; font-size:clamp(14px,3.85cqw,17px); line-height:1.33; text-wrap:pretty }
 .lesson-topics > .lesson-price {
-  position:relative; isolation:isolate; margin:3px 9px 2px; border-radius:19px;
+  position:relative; isolation:isolate; border-radius:17px;
   padding:20px; color:white; overflow:hidden; background:#171b1b
 }
-.lesson-topics .lesson-price::before,.lesson-topics .lesson-examples::before { position:static; transform:none; box-shadow:none; margin-bottom:16px }
+.lesson-topics .lesson-price::before { position:static; transform:none; box-shadow:none; margin-bottom:16px }
 .lesson-topics .lesson-price::before { background:#fff; color:#191e20 }
 .lesson-topics .lesson-price img { position:absolute; inset:0 0 0 auto; width:58%; height:100%; object-position:50% 51%; z-index:-2 }
 .lesson-topics > .lesson-price::after {
-  z-index:-1; inset:0; width:auto; background:linear-gradient(0deg,#151817 0%,transparent 44%),
+  content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(0deg,#151817 0%,transparent 44%),
     linear-gradient(90deg,#191b1b 0%,#191b1b 24%,rgba(25,27,27,.96) 39%,rgba(25,27,27,.67) 57%,rgba(25,27,27,.12) 75%,transparent 100%)
 }
 .lesson-price h3 { text-shadow:0 2px 8px #02292866; font-size:clamp(14px,4.1cqw,18px); font-weight:650; letter-spacing:-.025em }
 .lesson-price h3 b { display:block; margin:5px 0; font-size:clamp(36px,11.4cqw,52px); line-height:1; font-weight:900; letter-spacing:-.05em; color:#ffffff }
 .lesson-price p { text-shadow:0 1px 6px #052423; margin-top:19px; color:#fff; font-size:clamp(13px,3.6cqw,16px) }
-.lesson-topics .lesson-remote { padding-block:26px 21px }
-.lesson-topics .lesson-remote::before { top:24px }
-.lesson-remote img { width:100%; height:auto; aspect-ratio:1.95; border-radius:13px; margin-top:16px; object-position:50% 47% }
+.lesson-remote img { margin-left:-47px; max-width:none; width:calc(100% + 51px); height:auto; aspect-ratio:1.95; border-radius:13px; margin-top:16px; object-position:50% 47% }
 .lesson-topics > .lesson-practice { padding-bottom:18px }
-.lesson-topics > .lesson-practice::after { height:88px }
+
 .studio {
-  z-index:1; background:#1a1d1f; border-radius:18px; margin:18px -6px 0 calc(-1 * var(--rail) - 16px);
+  z-index:1; background:#1a1d1f; border-radius:18px; margin:18px -6px 0 -49px;
   padding:8px 8px 12px;  position:relative; --position:0%;
 }
 .screen { position:relative; width:100%; display:block; aspect-ratio:1.68; overflow:hidden; border-radius:12px }
@@ -104,13 +93,9 @@
 .timeline { position:relative; display:block; margin:10px 3px 0; height:3px; background:#464a4b; border-radius:3px }
 .timeline::before,.timeline::after { content:""; position:absolute; background:#fff; left:0; top:0; width:var(--position); height:100%; border-radius:5px }
 .timeline::after { left:var(--position); top:50%; transform:translate(-50%,-50%); width:7px; height:7px }
-.lesson-topics > .lesson-examples {
-  padding:19px 14px 17px;
-  margin:0 10px 3px; border-radius:18px; background:var(--paper)
-}
-.lesson-topics > .lesson-examples::after { display:none }
-.lesson-topics .lesson-examples::before { background:var(--deep); color:white; margin-bottom:0; position:absolute; left:10px; top:16px }
-.lesson-examples h3 { padding-left:38px }
+
+.lesson-topics > .lesson-examples { padding:21px 18px }
+.lesson-examples h3 { padding-left:43px }
 .lesson-results { display:grid; grid-template-columns:1fr 1fr; margin-top:18px; border-top:1px solid var(--line); padding-top:16px }
 .lesson-results p { margin:0; color:var(--ink); font-size:clamp(12px,3.45cqw,15px); line-height:1.4; text-align:center }
 .lesson-results p + p { border-left:1px solid var(--line) }
@@ -118,7 +103,7 @@
 .lesson-results small { font-size:.47em; letter-spacing:-.02em; font-weight:650 }
 .lesson-extras { margin:38px 0 0; padding-top:6px; scroll-margin-top:20px }
 .lesson-extras h3 { font-size:clamp(25px,7.7cqw,35px); letter-spacing:-.04em; line-height:1.09; text-align:center; text-wrap:balance }
-.lesson-extras h3 span { color:var(--accent); display:block }
+.lesson-extras h3 span { color:var(--ink); display:block }
 #perks-heading { padding-block:5px; margin-block:-5px }
 
 .perks { display:grid; margin-top:23px; gap:18px }
@@ -148,10 +133,11 @@
 
 @media (max-width:359px) {
   .lesson-program .wrap { width:calc(100% - 28px) }
-  .lesson-program .lesson-topics { --rail:28px }
+  .lesson-topics .studio { margin-inline:-39px 0 }
+  .lesson-topics .lesson-remote img { margin-left:-39px; width:calc(100% + 39px) }
   .lesson-topics > li { padding-right:12px; padding-left:49px }
-  .lesson-topics > li::before { width:29px; height:29px }
+  .lesson-topics > li::before { left:10px; width:29px; height:29px }
   .lesson-topics > .lesson-price { padding:15px }
-  .lesson-topics .lesson-examples { padding-inline:10px }
+  .lesson-topics .lesson-examples { padding-inline:12px }
   .perk,.lesson-people li { column-gap:10px }
 }
