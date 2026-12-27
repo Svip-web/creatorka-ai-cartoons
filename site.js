@@ -39,7 +39,7 @@
     button.addEventListener("click", () => {
       const base = "assets/work-" + button.dataset.work.padStart(2, "0");
       player.poster = button.querySelector("video").poster;
-      player.src = base + ".mp4?v=aqua10";
+      player.src = base + ".mp4?v=studio11";
       error.hidden = true;
       cinema.showModal();
       player.play().catch(() => { if (player.error) error.hidden = false; });
@@ -123,6 +123,9 @@
       else clip.pause();
     });
     clip.addEventListener("playing", reflect);
+    clip.addEventListener("timeupdate", () => {
+      if (clip.duration > 0) button.style.setProperty("--progress", clip.currentTime / clip.duration);
+    });
     clip.addEventListener("pause", reflect);
     reduced.addEventListener?.("change", () => { wanted = !reduced.matches; sync(); });
     document.addEventListener("visibilitychange", sync);
@@ -236,14 +239,86 @@
   }
   document.querySelectorAll(".studio").forEach(initScenes);
 
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Keep track of where the reader is in the swipeable reviews.
+  const rail = document.querySelector(".story-rail");
+  const portraits = document.querySelector(".portraits");
+  const railPosition = () => {
+    const distance = Math.max(1, portraits.scrollWidth - portraits.clientWidth);
+    const ratio = Math.min(1, Math.max(0, portraits.scrollLeft / distance));
+    rail?.style.setProperty("--offset", (ratio * 203) + "%");
+  };
+  portraits.addEventListener("scroll", railPosition, {passive:true});
+  window.addEventListener("resize", railPosition);
+  railPosition();
+
+  // Preserve native swipe on touch screens and support dragging with a mouse.
+  let grab = null, preventOpen = false;
+  portraits.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    preventOpen = false;
+    grab = {start: e.clientX, origin: portraits.scrollLeft, id: e.pointerId};
+  });
+  portraits.addEventListener("pointermove", e => {
+    if (!grab || grab.id !== e.pointerId || !e.buttons) return;
+    const distance = grab.start - e.clientX;
+    if (!preventOpen && Math.abs(distance) > 5) {
+      portraits.setPointerCapture(grab.id);
+      portraits.style.scrollSnapType = "none";
+      preventOpen = true;
+    }
+    if (preventOpen) portraits.scrollLeft = grab.origin + distance;
+  });
+  function drop() {
+    if (!grab) return;
+    grab = null;
+    portraits.style.scrollSnapType = "";
+    if (preventOpen) setTimeout(() => { preventOpen = false; }, 80);
+  }
+  portraits.addEventListener("pointerup", drop);
+  portraits.addEventListener("pointercancel", drop);
+  portraits.addEventListener("lostpointercapture", drop);
+  portraits.addEventListener("click", e => {
+    if (preventOpen) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+
+
+  if (!("IntersectionObserver" in window)) return;
   const appear = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
+    for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
       appear.unobserve(target);
-      target.classList.add("entered");
+      if (!reduced.matches) target.classList.add("entered");
     }
-  }, { threshold: 0.06 });
-  document.querySelectorAll(".tickets, .lesson-middle li, .lesson-extras, .portraits button, .work, .receipt, .sample")
+  }, { threshold: 0, rootMargin: "0px 0px -4% 0px" });
+  document.querySelectorAll("main h2, #perks-heading, .overview, .pass, .lesson-middle li, .perk, .portraits, .work, .sample, .invitation")
     .forEach(el => appear.observe(el));
+
+  // Only animate the shots in view. Scrolling stays native.
+  const tracked = new Set();
+  let frame = 0;
+  function compose() {
+    frame = 0;
+    if (reduced.matches || !tracked.size) return;
+    const positions = Array.from(tracked, el => [el, el.getBoundingClientRect()]);
+    for (const [el,b] of positions) {
+      const travel = (innerHeight - b.top) / (innerHeight + b.height);
+      const ratio = el.classList.contains("hero") ? -b.top / b.height : (travel - .5) * 2;
+      el.style.setProperty("--travel", Math.max(-1, Math.min(1, ratio)).toFixed(4));
+    }
+  }
+  function schedule() {
+    if (!frame && tracked.size && !reduced.matches) frame = requestAnimationFrame(compose);
+  }
+  const active = new IntersectionObserver(entries => {
+    for (const change of entries) {
+      if (change.isIntersecting) tracked.add(change.target);
+      else tracked.delete(change.target);
+    }
+    schedule();
+  }, {rootMargin:"70px"});
+  for (const el of document.querySelectorAll(".hero, .perk, .sample, .lesson-remote, .mosaic, .tickets")) active.observe(el);
+  window.addEventListener("scroll", schedule, {passive:true});
+  window.addEventListener("resize", schedule);
+  reduced.addEventListener?.("change", schedule);
 })();

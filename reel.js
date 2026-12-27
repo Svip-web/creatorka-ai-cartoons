@@ -6,7 +6,10 @@
   const total = sampleViews.length;
   const wrap = n => (n + total) % total;
   const number = i => String(i + 1).padStart(2, "0");
-  const source = (i, type) => "media/clip-" + number(i) + "." + type;
+  const takes = [5,1,2,6,4,3,7,0,8];
+  const source = (i, type) => takes[i] === 0 ? "media/clip-08." + type
+    : "assets/work-" + number(takes[i]-1) + "." + (type === "jpg" ? "webp" : type);
+  const cinema = document.documentElement.classList.contains("cinema");
 
   function init(root) {
     if (root.hasAttribute("data-ready")) return;
@@ -16,7 +19,7 @@
     const status = find("status");
     const views = root.querySelector(".views");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let index = 0, shown = -1, wanted = !reduced.matches;
+    let index = cinema ? 1 : 0, shown = -1, wanted = !reduced.matches;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
     let moving = false, drag = null, pending = 0, suppressClickUntil = 0;
     let video = stage.querySelector("video");
@@ -61,28 +64,67 @@
       cards.forEach((card, slot) => {
         const lane = slot - 2 - offset;
         const side = Math.min(1, Math.abs(lane));
-        const angle = Math.sign(lane) * side * 7;
-        const shift = -50 + lane * (15500 / 174);
-        const sx = 1 - side * 34 / 174, sy = 1 - side * 52 / 264;
-        card.style.transform = "translate(" + shift + "%,-50%) rotate(" + angle + "deg) scale(" + sx + "," + sy + ")";
-        card.style.opacity = Math.max(0, Math.min(1, (1.7 - Math.abs(lane)) / .7));
+        const angle = cinema ? 0 : Math.sign(lane) * side * 6;
+        const shift = -50 + lane * 100;
+        const size = cinema ? 1 : 1 - side * .16;
+        const top = -50 + (cinema ? 0 : side * 5);
+        card.style.transform = "translate3d(" + shift + "%," + top + "%,0) rotate(" + angle + "deg) scale(" + size + ")";
+        card.style.opacity = Math.max(0, Math.min(1, (1.85 - Math.abs(lane)) / .75));
         card.toggleAttribute("data-front", slot === front);
       });
       const visualIndex = wrap(index + front - 2);
       if (visualIndex !== shown) controls(visualIndex);
     }
+    // Flanking clips use the lightweight encodes. Only the central film advances the reel.
+    const sides = [];
+    if (!cinema && !navigator.connection?.saveData) {
+      for (const delta of [-1, 1]) {
+        const clip = document.createElement("video");
+        clip.muted = clip.defaultMuted = clip.loop = clip.playsInline = true;
+        clip.disablePictureInPicture = true;
+        clip.tabIndex = -1;
+        clip.preload = "none";
+        clip.setAttribute("aria-hidden", "true");
+        clip.className = "side-preview";
+        clip.addEventListener("playing", () => { clip.style.opacity = "1"; });
+        clip.addEventListener("error", () => { clip.style.opacity = "0"; });
+        sides.push({clip,delta});
+      }
+    }
+    function syncPreviews(playing) {
+      for (const {clip,delta} of sides) {
+        if (!playing || reduced.matches) {
+          clip.pause();
+          continue;
+        }
+        const target = cards[2 + delta];
+        // Light encodes are numbered in the original upload order.
+        const rawId = [9,1,2,3,4,7,5,8,6][wrap(index + delta)];
+        const url = "media/clip-" + number(rawId-1) + ".mp4";
+        if (clip.parentNode !== target) target.append(clip);
+        if (clip.getAttribute("src") !== url) {
+          clip.style.opacity = "0";
+          clip.src = url;
+        }
+        clip.playbackRate = .72;
+        clip.play().catch(() => {});
+      }
+    }
     function playIfVisible() {
       const id = ++pending;
-      if (!wanted || !visible || !awake || document.hidden || moving || drag?.active) {
+      if (document.querySelector("dialog[open]") || !wanted || !visible || !awake || document.hidden || moving || drag?.active) {
+        syncPreviews(false);
         video.pause();
         return;
       }
+      syncPreviews(true);
       if (video.error) video.load();
       if (video.ended) video.currentTime = 0;
       const attempt = video.play();
       if (attempt) attempt.catch(() => {
         if (pending !== id) return;
         wanted = false;
+        syncPreviews(false);
         controls(shown);
       });
     }
@@ -97,6 +139,10 @@
       el.preload = "none";
       el.poster = source(index, "jpg");
       el.style.opacity = "0";
+      root.style.setProperty("--elapsed","0");
+      el.addEventListener("timeupdate", () => {
+        if (video === el && el.duration > 0) root.style.setProperty("--elapsed",String(el.currentTime / el.duration));
+      });
       el.addEventListener("playing", () => { el.style.opacity = "1"; });
       el.addEventListener("ended", () => {
         if (video === el && wanted && !moving && !drag?.active) advance(1, false);
@@ -105,6 +151,7 @@
         if (video !== el) return;
         el.style.opacity = "0";
         wanted = false;
+        syncPreviews(false);
         controls(shown);
         status.textContent = "Відео не завантажилося. Спробуйте ще раз або виберіть інший мультфільм.";
       });
@@ -114,6 +161,7 @@
     }
     function settle(step, manual) {
       if (step) {
+        for (const {clip} of sides) clip.remove();
         const old = video;
         video = null;
         old.remove();
@@ -143,11 +191,11 @@
         return;
       }
       const start = performance.now();
-      const duration = (step ? 460 : 270) * Math.sqrt(length);
+      const duration = (step ? 640 : 290) * Math.sqrt(length);
       function animate(now) {
         const t = Math.min(1, Math.max(0, (now - start) / duration));
         if (t >= 1 || reduced.matches) return settle(step, manual);
-        const progress = .5 - .5 * Math.cos(t * Math.PI);
+        const progress = t < .4 ? 2.5 * t * t : 1 - .6 * ((1-t)/.6)**3;
         position(from + (step - from) * progress);
         requestAnimationFrame(animate);
       }
@@ -170,7 +218,7 @@
     stage.addEventListener("pointerdown", e => {
       if (!e.isPrimary || e.button !== 0 || moving) return;
       drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:performance.now(),
-              stride:Math.max(1, stage.clientWidth * 155 / 390), active:false, offset:0};
+              stride:Math.max(1, stage.clientWidth * (cinema ? 1 : .54)), active:false, offset:0};
     });
     stage.addEventListener("pointermove", e => {
       if (!drag || drag.id !== e.pointerId) return;
@@ -214,6 +262,8 @@
     window.addEventListener("pagehide", () => { awake = false; playIfVisible(); });
     window.addEventListener("pageshow", activity);
     document.addEventListener("visibilitychange", activity);
+    const overlay = new MutationObserver(activity);
+    document.querySelectorAll("dialog").forEach(d => overlay.observe(d, {attributes:true,attributeFilter:["open"]}));
     function motionChange() {
       if (!reduced.matches) return;
       wanted = false;
