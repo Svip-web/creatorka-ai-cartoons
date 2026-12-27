@@ -1,7 +1,9 @@
 (() => {
   "use strict";
 
-  const total = 9;
+  // Illustrative values for the design. These are not live statistics.
+  const sampleViews = ["1,2 млн","865 тис.","2,4 млн","746 тис.","1,6 млн","928 тис.","3,1 млн","1,4 млн","2,7 млн"];
+  const total = sampleViews.length;
   const wrap = n => (n + total) % total;
   const number = i => String(i + 1).padStart(2, "0");
   const source = (i, type) => "media/clip-" + number(i) + "." + type;
@@ -12,6 +14,7 @@
     const stage = find("stage");
     const prev = find("prev"), next = find("next"), toggle = find("toggle");
     const status = find("status");
+    const views = root.querySelector(".views");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let index = 0, shown = -1, wanted = !reduced.matches;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
@@ -46,6 +49,9 @@
     }
     function controls(i) {
       shown = i;
+      views.querySelector("b").textContent = sampleViews[i];
+      views.setAttribute("aria-label", "Приклад кількості переглядів: " + sampleViews[i]);
+      views.hidden = false;
       const phrase = wanted ? "Призупинити" : "Відтворити";
       toggle.setAttribute("aria-label", phrase + " мультфільм " + (i + 1) + " із " + total);
       root.toggleAttribute("data-playing", wanted);

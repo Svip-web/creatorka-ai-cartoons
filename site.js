@@ -1,6 +1,29 @@
 (() => {
   "use strict";
 
+
+  // Use Kyiv calendar days, including when midnight falls near a DST change.
+  const day = document.querySelector("[data-date]");
+  const kyivDate = timeZone => new Intl.DateTimeFormat("uk-UA", {
+    timeZone, year: "numeric", month: "numeric", day: "numeric"
+  });
+  let kyiv;
+  try { kyiv = kyivDate("Europe/Kyiv"); }
+  catch { kyiv = kyivDate("Europe/Kiev"); } // Older WebKit time zone database.
+  const label = new Intl.DateTimeFormat("uk-UA", {
+    timeZone: "UTC", month: "long", day: "numeric"
+  });
+  function showDate() {
+    const parts = Object.fromEntries(kyiv.formatToParts(new Date()).map(p => [p.type, p.value]));
+    const tomorrow = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + 1));
+    day.dateTime = tomorrow.toISOString().slice(0, 10);
+    day.querySelector("span").textContent = label.format(tomorrow);
+  }
+  showDate();
+  window.addEventListener("pageshow", showDate);
+  document.addEventListener("visibilitychange", showDate);
+  setInterval(showDate, 60000);
+
   const notice = document.querySelector("#notice");
   const cinema = document.querySelector("#cinema");
   const player = cinema.querySelector("video");
@@ -15,7 +38,7 @@
     button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => {
       const base = "assets/work-" + button.dataset.work.padStart(2, "0");
-      player.poster = base + ".webp";
+      player.poster = button.querySelector("img").src;
       player.src = base + ".mp4";
       error.hidden = true;
       cinema.showModal();
@@ -38,7 +61,7 @@
   const storyError = story.querySelector("p");
   function openStory(button) {
     if (story.open) return;
-    storyTitle.textContent = button.querySelector("b").textContent;
+    storyTitle.textContent = button.querySelector("b").innerText.replace("\n", " · ");
     storyError.hidden = true;
     video.poster = button.querySelector("img").src;
     video.src = "media/" + button.id + ".mp4";
@@ -77,6 +100,43 @@
       }
     });
   });
+
+
+  // Both sets use the original four-second lesson previews.
+  const lessonClips = document.querySelectorAll("[data-lesson]");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const button of lessonClips) {
+    const clip = button.querySelector("video");
+    const name = button.querySelector(".pass-name").innerText.replace(/\s+/g," ");
+    let wanted = !reduced.matches, visible = false;
+    function reflect() {
+      button.setAttribute("aria-pressed", String(!clip.paused));
+      button.setAttribute("aria-label", (clip.paused ? "Відтворити уривок. " : "Призупинити уривок. ") + name);
+    }
+    function sync() {
+      if (!wanted || document.hidden || !visible) clip.pause();
+      else clip.play().catch(reflect);
+    }
+    button.addEventListener("click", () => {
+      wanted = clip.paused;
+      if (wanted) clip.play().catch(reflect);
+      else clip.pause();
+    });
+    clip.addEventListener("playing", reflect);
+    clip.addEventListener("pause", reflect);
+    reduced.addEventListener?.("change", () => { wanted = !reduced.matches; sync(); });
+    document.addEventListener("visibilitychange", sync);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(entries => {
+        visible = entries[entries.length - 1].intersectionRatio >= .45;
+        sync();
+      }, { threshold: [0, .45] }).observe(button);
+    } else {
+      visible = true;
+      wanted = false;
+    }
+    reflect();
+  }
 
   // The three short takes play only while the editor is in view.
   function initScenes(studio) {
