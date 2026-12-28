@@ -4,8 +4,8 @@
 .reel__card[data-side] {z-index:1}
 .reel__card--center,.reel__card[data-front] {z-index:2}
 .reel__card--center,.reel[data-ready] .reel__card {border-width:4px;box-shadow:0 9px 20px #0b544d22}
-.reel__card--left {transform:translate(-146%,-46%) rotate(-7deg) scale(.84)}
-.reel__card--right {transform:translate(46%,-46%) rotate(7deg) scale(.84)}
+.reel__card--left {transform:translate(-148.13%,-40.62%) rotate(-10.49deg) scale(.83)}
+.reel__card--right {transform:translate(48.13%,-40.62%) rotate(10.49deg) scale(.83)}
 .reel__card img,.reel__card video {display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
 .reel__card video {transition:opacity .24s}
 .reel .reel__prev,.reel .reel__next {top:8%;width:27.4%;height:84%}

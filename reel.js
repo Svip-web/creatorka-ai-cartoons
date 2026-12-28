@@ -39,7 +39,10 @@
     const views = root.querySelector(".views");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const slideMs = 4000;
-    const spacing = cinema ? 100 : 96;
+    // The projected track is an ellipse. Radii are relative to each card so
+    // the curvature stays the same as the viewport changes.
+    const arcStep = .52, radiusX = 197.5, radiusY = 71;
+    const stepWidth = cinema ? 1 : radiusX * arcStep / 100;
     const smooth = value => {
       const t = Math.min(1, Math.max(0, value));
       return t * t * (3 - 2 * t);
@@ -96,8 +99,6 @@
       video.play().catch(() => {});
     }
     function render() {
-      // Ease through each focus point without stopping the strip.
-      const phase = cinema ? position : position - .24 * Math.sin(2 * Math.PI * position) / (2 * Math.PI);
       const nearest = Math.round(position);
       const current = wrap(nearest);
       if (current !== front) {
@@ -116,15 +117,19 @@
           poster.src = source(film, "jpg");
           count.textContent = films[film].views;
         }
-        const lane = n - phase;
+        const lane = n - position;
         const distance = Math.abs(lane);
-        const depth = cinema ? 0 : smooth(distance);
-        // The two frames passing the centre must be upright and separated
-        // when they swap stacking order. Tilt only the outer part of the fan.
-        const angle = cinema ? 0 : Math.sign(lane) * 7 * smooth((distance - .5) * 2);
-        const y = -50 + 4 * depth;
-        card.style.transform = "translate3d(" + (lane * spacing - 50) + "%," + y + "%,0) rotate(" + angle + "deg) scale(" + (1 - depth * .16) + ")";
-        card.style.setProperty("--depth", depth.toFixed(3));
+        const theta = lane * arcStep;
+        const drop = cinema ? 0 : 1 - Math.cos(theta);
+        const depth = drop / (drop + .085);
+        const x = cinema ? lane * 100 : radiusX * Math.sin(theta);
+        const y = radiusY * drop;
+        // Ease the roll near the apex so the lower corners clear each
+        // other when two cards pass the front at the same height.
+        const angle = cinema ? 0 : lane * (3.8 + 11 * depth);
+        card.style.transform = "translate3d(" + (x - 50) + "%," + (y - 50) + "%,0) rotate(" + angle + "deg) scale(" + (1 - depth * .28) + ")";
+        if (!cinema) card.style.opacity = smooth((1.84 - distance) / .42).toFixed(3);
+        card.style.setProperty("--depth", (depth * 1.55).toFixed(3));
         card.style.setProperty("--caption", smooth((.72 - distance) / .44).toFixed(3));
         card.toggleAttribute("data-front", slot === 0);
         card.toggleAttribute("data-side", Math.abs(slot) === 1);
@@ -146,7 +151,10 @@
       if (snap) {
         snap.elapsed += dt;
         const t = Math.min(1, snap.elapsed / snap.duration);
-        position = snap.from + (snap.to - snap.from) * (t * t * (3 - 2 * t));
+        // A Hermite curve carries the release momentum into the automatic
+        // rotation. Both ends have the same velocity as the adjoining motion.
+        const momentum = t * (1 - t) * ((1 - t) * snap.velocity - t / slideMs);
+        position = snap.from + (snap.to - snap.from) * smooth(t) + momentum * snap.duration;
         if (t === 1) {
           status.textContent = "Мультфільм " + (wrap(snap.to) + 1) + " із " + total;
           snap = null;
@@ -167,7 +175,7 @@
       controls(front);
       schedule();
     }
-    function advance(to) {
+    function advance(to, velocity = 0) {
       if (drag) return;
       if (!reduceMotion) { manualPause = false; wanted = true; }
       const length = Math.abs(to - position);
@@ -176,7 +184,10 @@
         snap = null;
         status.textContent = "Мультфільм " + (wrap(to) + 1) + " із " + total;
       } else {
-        snap = {from:position, to, elapsed:0, duration:420 * Math.sqrt(length)};
+        const duration = Math.max(230, Math.min(650, 510 * Math.sqrt(length)));
+        const limit = velocity * (to - position) > 0 ? 2.4 * length : .25;
+        const speed = Math.min(Math.abs(velocity), limit / duration);
+        snap = {from:position, to, elapsed:0, duration, velocity:Math.sign(velocity) * speed};
       }
       refresh();
     }
@@ -198,8 +209,8 @@
 
     stage.addEventListener("pointerdown", e => {
       if (!e.isPrimary || e.button !== 0) return;
-      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:performance.now(), origin:position,
-              stride:Math.max(1, cards[2].card.offsetWidth * spacing / 100), active:false, offset:0};
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, origin:position,
+              stride:Math.max(1, cards[2].card.offsetWidth * stepWidth), active:false, offset:0, velocity:0};
       refresh();
     });
     stage.addEventListener("pointermove", e => {
@@ -213,19 +224,25 @@
         stage.setPointerCapture(e.pointerId);
         root.setAttribute("data-dragging", "");
       }
-      drag.offset = Math.max(-1, Math.min(1, dx / drag.stride));
+      const offset = Math.max(-1, Math.min(1, dx / drag.stride));
+      const dt = Math.max(1, e.timeStamp - drag.time);
+      const velocity = (offset - drag.offset) / dt;
+      drag.velocity += (velocity - drag.velocity) * (1 - Math.exp(-dt / 45));
+      drag.time = e.timeStamp;
+      drag.offset = offset;
       if (!reduceMotion) { position = drag.origin + drag.offset; render(); }
     });
     function release(e) {
       if (!drag || drag.id !== e.pointerId) return;
-      const {active:swiped, offset, start, stride, origin} = drag;
+      const {active:swiped, offset, stride, origin} = drag;
+      const velocity = drag.velocity * Math.exp(-Math.max(0, e.timeStamp - drag.time) / 65);
       drag = null;
       if (!swiped) { refresh(); return; }
       suppressClickUntil = performance.now() + 300;
       root.removeAttribute("data-dragging");
-      const flick = performance.now() - start < 265 && Math.abs(offset * stride) >= 17;
+      const flick = Math.abs(velocity * stride) > .22 && Math.abs(offset * stride) >= 17;
       const commit = e.type === "pointerup" && (Math.abs(offset) >= .28 || flick);
-      advance(Math.round(origin) + (commit ? Math.sign(offset) : 0));
+      advance(Math.round(origin) + (commit ? Math.sign(offset) : 0), e.type === "pointerup" ? velocity : 0);
     }
     stage.addEventListener("pointerup", release);
     stage.addEventListener("pointercancel", release);
