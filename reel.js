@@ -4,18 +4,18 @@
   // Illustrative values for the design. These are not live statistics.
   // One source for the labels and file mappings in both the reel and the gallery.
   const films = [
-    { work:5, clip:9, views:"1,2 млн" },
-    { work:8, clip:6, views:"2,7 млн" },
-    { work:2, clip:2, views:"2,4 млн" },
-    { work:6, clip:3, views:"746 тис." },
-    { work:4, clip:4, views:"1,6 млн" },
-    { work:3, clip:7, views:"928 тис." },
-    { work:7, clip:5, views:"3,1 млн" },
-    { work:0, clip:8, views:"1,4 млн" },
-    { work:1, clip:1, views:"865 тис." }
+    { work:5, views:"1,2 млн" },
+    { work:8, views:"2,7 млн" },
+    { work:2, views:"2,4 млн" },
+    { work:6, views:"746 тис." },
+    { work:4, views:"1,6 млн" },
+    { work:3, views:"928 тис." },
+    { work:7, views:"3,1 млн" },
+    { work:0, views:"1,4 млн" },
+    { work:1, views:"865 тис." }
   ];
   const total = films.length;
-  const wrap = n => (n + total) % total;
+  const wrap = (n, size = total) => ((n % size) + size) % size;
   const number = n => String(n).padStart(2, "0");
   const source = (i, type) => films[i].work === 0 ? "media/clip-08." + type
     : "assets/work-" + number(films[i].work) + "." + (type === "jpg" ? "webp" : type);
@@ -38,249 +38,196 @@
     const status = find("status");
     const views = root.querySelector(".views");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let index = cinema ? 8 : 0, shown = -1, wanted = !reduced.matches;
+    const slideMs = 4000;
+    const saveData = navigator.connection?.saveData;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
-    let moving = false, drag = null, pending = 0, suppressClickUntil = 0;
-    // Keep the reel moving when a phone suppresses autoplay or stalls on one clip.
-    let advanceTimer, manualPause = false;
-    function autoStep() {
-      clearTimeout(advanceTimer);
-      if (manualPause || reduced.matches || !visible || !awake || document.hidden ||
-          moving || drag?.active || document.querySelector("dialog[open]")) return;
-      advanceTimer = setTimeout(() => {
-        if (drag) { autoStep(); return; }
-        advance(1, false);
-      }, 4600);
-    }
-    let video = stage.querySelector("video");
-    const cards = [...stage.querySelectorAll(".reel__card")];
-    if (!video || cards.length !== 3) return;
+    let reduceMotion = reduced.matches, wanted = !reduceMotion, manualPause = false, active = false;
+    let position = cinema ? 8 : 0, front = null;
+    let raf = 0, previous = null, drag = null, snap = null, suppressClickUntil = 0;
 
-    // The two cards outside the viewport enter during forward/backward motion.
-    function extraCard() {
-      const card = document.createElement("div");
-      const poster = new Image();
-      poster.alt = "";
-      poster.draggable = false;
-      card.className = "reel__card";
-      card.append(poster);
-      stage.insertBefore(card, prev);
-      return card;
-    }
-    cards.unshift(extraCard());
-    cards.push(extraCard());
-    for (const card of cards) {
+    // Recycle only the card beyond the edge. A film keeps its video element
+    // and playback position all the way from the right edge to the left.
+    const initial = [...stage.querySelectorAll(".reel__card")];
+    if (initial.length !== 3) return;
+    views.remove();
+    const cards = [null, ...initial, null].map(original => {
+      const card = original || document.createElement("div");
       card.className = "reel__card";
       card.setAttribute("aria-hidden", "true");
-    }
-    function setPosters() {
-      cards.forEach((card, slot) => {
-        const poster = card.querySelector("img");
-        const filename = source(wrap(index + slot - 2), "jpg");
-        if (poster.getAttribute("src") !== filename) poster.src = filename;
-      });
-    }
+      if (!original) stage.insertBefore(card, prev);
+      const poster = card.querySelector("img") || card.appendChild(new Image());
+      poster.alt = "";
+      poster.draggable = false;
+      const video = card.querySelector("video") || card.appendChild(document.createElement("video"));
+      video.muted = video.defaultMuted = video.playsInline = video.loop = true;
+      video.disablePictureInPicture = true;
+      video.tabIndex = -1;
+      video.preload = "none";
+      video.style.opacity = "0";
+      video.addEventListener("playing", () => { video.style.opacity = "1"; });
+      video.addEventListener("error", () => { video.style.opacity = "0"; });
+      const badge = card.appendChild(views.cloneNode(true));
+      badge.hidden = false;
+      return {card, poster, video, count:badge.querySelector("b"), film:null, playing:false};
+    });
+
     function controls(i) {
-      shown = i;
-      views.querySelector("b").textContent = films[i].views;
-      views.setAttribute("aria-label", "Приклад кількості переглядів: " + films[i].views);
-      views.hidden = false;
-      const phrase = wanted && !video.error ? "Призупинити" : "Відтворити";
+      const phrase = wanted ? "Призупинити" : "Відтворити";
       toggle.setAttribute("aria-label", phrase + " мультфільм " + (i + 1) + " із " + total);
+      toggle.setAttribute("aria-description", "Перегляди для прикладу: " + films[i].views);
       root.toggleAttribute("data-playing", wanted);
     }
-    function position(offset) {
-      const front = offset >= .5 ? 3 : offset <= -.5 ? 1 : 2;
-      cards.forEach((card, slot) => {
-        const lane = slot - 2 - offset;
-        const side = Math.min(1, Math.abs(lane));
-        const angle = cinema ? 0 : Math.sign(lane) * side * 8;
-        const shift = -50 + lane * (cinema ? 100 : 88.5);
-        const size = cinema ? 1 : 1 - side * .1136;
-        const top = -50 + (cinema ? 0 : side * .6);
-        card.style.transform = "translate3d(" + shift + "%," + top + "%,0) rotate(" + angle + "deg) scale(" + size + ")";
-        card.style.opacity = Math.max(0, Math.min(1, (1.85 - Math.abs(lane)) / .75));
-        if (!cinema) card.style.height = (98.51 - 11.05 * side) + "%";
-        card.toggleAttribute("data-front", slot === front);
-      });
-      const visualIndex = wrap(index + front - 2);
-      if (visualIndex !== shown) controls(visualIndex);
-    }
-    // Flanking clips use the lightweight encodes. Only the central film advances the reel.
-    const sides = [];
-    if (!cinema && !navigator.connection?.saveData) {
-      for (const delta of [-1, 1]) {
-        const clip = document.createElement("video");
-        clip.muted = clip.defaultMuted = clip.loop = clip.playsInline = true;
-        clip.disablePictureInPicture = true;
-        clip.tabIndex = -1;
-        clip.preload = "none";
-        clip.setAttribute("aria-hidden", "true");
-        clip.className = "side-preview";
-        clip.addEventListener("playing", () => { clip.style.opacity = "1"; });
-        clip.addEventListener("error", () => { clip.style.opacity = "0"; });
-        sides.push({clip,delta});
-      }
-    }
-    function syncPreviews(playing) {
-      for (const {clip,delta} of sides) {
-        if (!playing || reduced.matches) {
-          clip.pause();
-          continue;
-        }
-        const target = cards[2 + delta];
-        // Light encodes are numbered in the original upload order.
-        const rawId = films[wrap(index + delta)].clip;
-        const url = "media/clip-" + number(rawId) + ".mp4";
-        if (clip.parentNode !== target) target.append(clip);
-        if (clip.getAttribute("src") !== url) {
-          clip.style.opacity = "0";
-          clip.src = url;
-        }
-        clip.playbackRate = .72;
-        clip.play().catch(() => {});
-      }
-    }
-    function playIfVisible() {
-      const id = ++pending;
-      autoStep();
-      if (document.querySelector("dialog[open]") || !wanted || !visible || !awake || document.hidden || moving || drag?.active) {
-        syncPreviews(false);
+    function playback(item, play) {
+      if (item.playing === play) return;
+      item.playing = play;
+      const {video, film} = item;
+      if (!play) {
         video.pause();
         return;
       }
-      syncPreviews(true);
-      if (video.error) video.load();
-      if (video.ended) video.currentTime = 0;
-      const attempt = video.play();
-      if (attempt) attempt.catch(() => {
-        if (pending !== id) return;
-        syncPreviews(false);
-        if (!reduced.matches) controls(shown);
-      });
+      const url = source(film, "mp4");
+      if (video.getAttribute("src") !== url) video.src = url;
+      // The rail also moves on phones where autoplay is disabled.
+      video.play().catch(() => {});
     }
-    function attach(el) {
-      video = el;
-      el.muted = true;
-      el.defaultMuted = true;
-      el.playsInline = true;
-      el.controls = false;
-      el.loop = false;
-      el.tabIndex = -1;
-      el.preload = "none";
-      el.poster = source(index, "jpg");
-      el.style.opacity = "0";
-      root.style.setProperty("--elapsed","0");
-      el.addEventListener("timeupdate", () => {
-        if (video === el && el.duration > 0) root.style.setProperty("--elapsed",String(el.currentTime / el.duration));
-      });
-      el.addEventListener("playing", () => { el.style.opacity = "1"; });
-      el.addEventListener("ended", () => {
-        if (video === el && wanted && !moving && !drag?.active) advance(1, false);
-      });
-      el.addEventListener("error", () => {
-        if (video !== el) return;
-        el.style.opacity = "0";
-        syncPreviews(false);
-        controls(shown);
-        status.textContent = "Відео не завантажилося. Спробуйте ще раз або виберіть інший мультфільм.";
-      });
-      const src = source(index, "mp4");
-      if (el.getAttribute("src") !== src) el.src = src;
-      cards[2].append(el);
-    }
-    function settle(step, manual) {
-      if (step) {
-        if (manual && !reduced.matches) { manualPause = false; wanted = true; }
-        for (const {clip} of sides) clip.remove();
-        const old = video;
-        video = null;
-        old.remove();
-        old.removeAttribute("src");
-        old.load();
-        index = wrap(index + step);
-        if (step > 0) cards.push(cards.shift());
-        else cards.unshift(cards.pop());
-        setPosters();
-        attach(document.createElement("video"));
-        status.textContent = manual ? "Мультфільм " + (index + 1) + " із " + total : "";
+    function render() {
+      const nearest = Math.round(position);
+      const current = wrap(nearest);
+      if (current !== front) {
+        front = current;
+        controls(front);
       }
-      moving = false;
-      root.removeAttribute("data-moving");
-      position(0);
-      controls(index);
-      playIfVisible();
-    }
-    function advance(step, manual = true, from = 0) {
-      if (moving || drag?.active) return;
-      moving = true;
-      root.setAttribute("data-moving", "");
-      playIfVisible();
-      const length = Math.abs(step - from);
-      if (reduced.matches || length < .006) {
-        settle(step, manual);
-        return;
+      for (let slot = -2; slot <= 2; slot++) {
+        const n = nearest + slot;
+        const item = cards[wrap(n + 2, cards.length)];
+        const {card, poster, video, count} = item;
+        const film = wrap(n);
+        if (film !== item.film) {
+          playback(item, false);
+          item.film = film;
+          video.style.opacity = "0";
+          poster.src = source(film, "jpg");
+          count.textContent = films[film].views;
+        }
+        const lane = n - position;
+        const distance = Math.abs(lane);
+        const x = Math.min(distance, 1);
+        const side = x * x * (3 - 2 * x);
+        // Open a small gap as the two tilted frames exchange depth.
+        const shift = cinema ? lane * 100 : lane * 88.5 + Math.sign(lane) * 11 * Math.sin(x * Math.PI);
+        const angle = cinema ? 0 : Math.sign(lane) * side * 8;
+        const scale = cinema ? 1 : 1 - side * .15;
+        card.style.transform = "translate3d(" + (shift - 50) + "%,-50%,0) rotate(" + angle + "deg) scale(" + scale + ")";
+        const caption = Math.min(1, Math.max(0, (.72 - distance) / .27));
+        card.style.setProperty("--caption", caption.toFixed(3));
+        card.toggleAttribute("data-front", slot === 0);
+        card.toggleAttribute("data-side", Math.abs(slot) === 1);
+        playback(item, active && wanted && (slot === 0 || (!saveData && !reduceMotion && distance < (cinema ? 1.15 : 1.92))));
       }
-      const start = performance.now();
-      const duration = (step ? 640 : 290) * Math.sqrt(length);
-      function animate(now) {
-        const t = Math.min(1, Math.max(0, (now - start) / duration));
-        if (t >= 1 || reduced.matches) return settle(step, manual);
-        const progress = t < .4 ? 2.5 * t * t : 1 - .6 * ((1-t)/.6)**3;
-        position(from + (step - from) * progress);
-        requestAnimationFrame(animate);
-      }
-      requestAnimationFrame(animate);
+      if (cinema) root.style.setProperty("--elapsed", String(position - nearest + .5));
     }
-    prev.addEventListener("click", () => advance(-1));
-    next.addEventListener("click", () => advance(1));
+
+    // One clock for the whole strip, independent of video durations and buffering.
+    function schedule() {
+      if (!raf && active && !drag && (snap || (wanted && !reduceMotion))) {
+        raf = requestAnimationFrame(tick);
+      }
+    }
+    function tick(now) {
+      raf = 0;
+      const dt = previous === null ? 0 : Math.max(0, Math.min(100, now - previous));
+      previous = now;
+      if (snap) {
+        snap.elapsed += dt;
+        const t = Math.min(1, snap.elapsed / snap.duration);
+        position = snap.from + (snap.to - snap.from) * (t * t * (3 - 2 * t));
+        if (t === 1) {
+          status.textContent = "Мультфільм " + (wrap(snap.to) + 1) + " із " + total;
+          snap = null;
+        }
+      } else {
+        position += dt / slideMs;
+      }
+      render();
+      schedule();
+    }
+    function refresh() {
+      active = visible && awake && !document.hidden && !document.querySelector("dialog[open]");
+      cancelAnimationFrame(raf);
+      raf = 0;
+      previous = null;
+      root.toggleAttribute("data-moving", active && (wanted || !!snap) && !reduceMotion);
+      render();
+      controls(front);
+      schedule();
+    }
+    function advance(to) {
+      if (drag) return;
+      if (!reduceMotion) { manualPause = false; wanted = true; }
+      const length = Math.abs(to - position);
+      if (reduceMotion || length < .005) {
+        position = to;
+        snap = null;
+        status.textContent = "Мультфільм " + (wrap(to) + 1) + " із " + total;
+      } else {
+        snap = {from:position, to, elapsed:0, duration:420 * Math.sqrt(length)};
+      }
+      refresh();
+    }
+    function step(by) { advance((snap?.to ?? Math.round(position)) + by); }
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
     toggle.addEventListener("click", () => {
-      wanted = !wanted || video.paused;
+      snap = null;
+      wanted = !wanted;
       manualPause = !wanted;
-      controls(shown);
-      playIfVisible();
+      refresh();
     });
     root.addEventListener("keydown", e => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
-      advance(e.key === "ArrowLeft" ? -1 : 1);
+      step(e.key === "ArrowLeft" ? -1 : 1);
     });
 
     stage.addEventListener("pointerdown", e => {
-      if (!e.isPrimary || e.button !== 0 || moving) return;
-      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:performance.now(),
+      if (!e.isPrimary || e.button !== 0) return;
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:performance.now(), origin:position,
               stride:Math.max(1, stage.clientWidth * (cinema ? 1 : .4)), active:false, offset:0};
+      refresh();
     });
     stage.addEventListener("pointermove", e => {
       if (!drag || drag.id !== e.pointerId) return;
       const dx = drag.x - e.clientX, dy = drag.y - e.clientY;
       if (!drag.active) {
         if (Math.hypot(dx, dy) < 7) return;
-        if (Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }
+        if (Math.abs(dy) >= Math.abs(dx)) { drag = null; refresh(); return; }
         drag.active = true;
+        snap = null;
         stage.setPointerCapture(e.pointerId);
         root.setAttribute("data-dragging", "");
-        root.setAttribute("data-moving", "");
-        playIfVisible();
       }
       drag.offset = Math.max(-1, Math.min(1, dx / drag.stride));
-      if (!reduced.matches) position(drag.offset);
+      if (!reduceMotion) { position = drag.origin + drag.offset; render(); }
     });
     function release(e) {
       if (!drag || drag.id !== e.pointerId) return;
-      const {active, offset, start, stride} = drag;
+      const {active:swiped, offset, start, stride, origin} = drag;
       drag = null;
-      if (!active) return;
+      if (!swiped) { refresh(); return; }
       suppressClickUntil = performance.now() + 300;
       root.removeAttribute("data-dragging");
       const flick = performance.now() - start < 265 && Math.abs(offset * stride) >= 17;
       const commit = e.type === "pointerup" && (Math.abs(offset) >= .28 || flick);
-      advance(commit ? Math.sign(offset) : 0, true, offset);
+      advance(Math.round(origin) + (commit ? Math.sign(offset) : 0));
     }
     stage.addEventListener("pointerup", release);
     stage.addEventListener("pointercancel", release);
-    stage.addEventListener("lostpointercapture", release);
+    // Touch initially belongs to a button. Ignore its bubbling loss of
+    // capture when the stage takes over a horizontal swipe.
+    stage.addEventListener("lostpointercapture", e => {
+      if (e.target === stage) release(e);
+    });
     stage.addEventListener("click", e => {
       if (e.detail && performance.now() < suppressClickUntil) {
         e.preventDefault();
@@ -289,35 +236,38 @@
     }, true);
     function activity() {
       awake = !document.hidden;
-      playIfVisible();
+      if (!awake) {
+        drag = null;
+        root.removeAttribute("data-dragging");
+      }
+      refresh();
     }
-    window.addEventListener("pagehide", () => { awake = false; playIfVisible(); });
+    window.addEventListener("pagehide", () => { awake = false; refresh(); });
     window.addEventListener("pageshow", activity);
     document.addEventListener("visibilitychange", activity);
     const overlay = new MutationObserver(activity);
     document.querySelectorAll("dialog").forEach(d => overlay.observe(d, {attributes:true,attributeFilter:["open"]}));
     function motionChange() {
-      wanted = !manualPause && !reduced.matches;
-      controls(shown);
-      playIfVisible();
+      reduceMotion = reduced.matches;
+      wanted = !manualPause && !reduceMotion;
+      snap = null;
+      if (reduceMotion) position = Math.round(position);
+      refresh();
     }
     if (reduced.addEventListener) reduced.addEventListener("change", motionChange);
     else reduced.addListener(motionChange);
 
-    setPosters();
-    position(0);
-    attach(video);
     root.setAttribute("data-ready", "");
     for (const button of [prev, next, toggle]) button.hidden = false;
     if ("IntersectionObserver" in window) {
       const watcher = new IntersectionObserver(entries => {
         const last = entries[entries.length - 1];
         visible = last.isIntersecting && last.intersectionRatio >= .1;
-        playIfVisible();
+        refresh();
       }, {threshold:[0,.1]});
       watcher.observe(root);
     }
-    playIfVisible();
+    refresh();
   }
 
   document.querySelectorAll(".reel").forEach(init);
