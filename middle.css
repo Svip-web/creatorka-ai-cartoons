@@ -15,6 +15,27 @@ section.lesson-middle {padding-block:44px}
 .lesson-people li:nth-child(2) .audience-icon,.lesson-people li:nth-child(3) .audience-icon {background:#ffdfc9}
 .lesson-people p {grid-column:1/-1;color:#325553}
 
+/* Keep the previous titles in view as the next card covers each description.
+   Paired margins give sticky cards a common release point without extra gaps. */
+.lesson-people li {position:relative}
+@media(prefers-reduced-motion:no-preference) {
+  .lesson-audience.stacked .wrap,.stacked .lesson-people {display:flex;flex-direction:column}
+  .stacked .lesson-people {position:relative;isolation:isolate}
+  .stacked .lesson-people::after {content:"";height:clamp(88px,16vh,150px);height:clamp(88px,16svh,150px)}
+  .stacked.with-title h2 {position:sticky;top:var(--title-top);margin-bottom:calc(var(--stack-height) + 26px)}
+  .stacked.with-title .lesson-people {margin-top:calc(-1 * var(--stack-height))}
+  .stacked .lesson-people li {
+    position:sticky;top:var(--card-top);margin-block:var(--card-pull) var(--card-tail);
+    transform-origin:top center;scale:calc(1 - .019 * var(--depth,0));
+    box-shadow:0 -5px 15px #0c504811,0 2px 4px #0c504805;
+  }
+  .stacked .lesson-people li::after {
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:#04534b;opacity:calc(.028 * var(--depth,0));
+  }
+  .stacked .lesson-people p {opacity:calc(1 - 1.75 * var(--depth,0))}
+}
+
 .lesson-program {background:var(--paper)}
 .program-title h2 {line-height:38px}
 .lesson-topics {position:relative;counter-reset:topic;--rail-height:calc(100% - 100px)}

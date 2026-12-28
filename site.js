@@ -221,11 +221,61 @@
   // Only animate the shots in view. Scrolling stays native.
   const tracked = new Set();
   let frame = 0;
+
+  const audience = document.querySelector(".lesson-audience");
+  const heading = audience.querySelector("h2");
+  const cards = [...audience.querySelectorAll(".lesson-people > li")];
+  const dock = document.querySelector(".registration-dock");
+  let rows = [];
+  function sizeStack() {
+    // Measure the actual headings so wrapped lines and larger type remain legible.
+    rows = cards.map(card => ({height:card.offsetHeight, head:card.querySelector("p").offsetTop}));
+    const height = rows.reduce((n,row,i) => n + (i === rows.length - 1 ? row.height : row.head),0);
+    const room = innerHeight - dock.offsetHeight - height;
+    const enabled = room >= 32 && !reduced.matches && CSS.supports("position","sticky");
+    const title = heading.offsetHeight + 26;
+    const withTitle = enabled && room >= title + 32;
+    audience.classList.toggle("stacked",enabled);
+    audience.classList.toggle("with-title",withTitle);
+    if (!enabled) return;
+    const top = Math.min(44,Math.floor((room-title)/2));
+    audience.style.setProperty("--title-top",top+"px");
+    audience.style.setProperty("--stack-height",height+"px");
+    let offset = 0, tail = 0;
+    cards.forEach((card,i) => {
+      card.style.setProperty("--card-top",((withTitle ? top+title : 14) + offset)+"px");
+      card.style.setProperty("--card-pull",-tail+"px");
+      tail = height - offset - rows[i].height;
+      card.style.setProperty("--card-tail",tail+"px");
+      offset += rows[i].head;
+    });
+    schedule();
+  }
+  function shadeStack() {
+    if (!audience.classList.contains("stacked")) return;
+    const y = cards.map(card => card.offsetTop);
+    let depth = 0;
+    for (let i = cards.length-2; i >= 0; i--) {
+      const {height,head} = rows[i];
+      const overlap = y[i] + height - y[i+1];
+      depth += Math.max(0,Math.min(1,overlap/(height-head)));
+      cards[i].style.setProperty("--depth",depth.toFixed(3));
+    }
+  }
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(sizeStack);
+    [heading, ...cards, dock].forEach(el=>observer.observe(el));
+  }
+  window.addEventListener("resize",sizeStack);
+  reduced.addEventListener?.("change",sizeStack);
+  sizeStack();
+
   function compose() {
     frame = 0;
     if (reduced.matches || !tracked.size) return;
     const positions = Array.from(tracked, el => [el, el.getBoundingClientRect()]);
     for (const [el,b] of positions) {
+      if (el===audience) {shadeStack();continue;}
       const travel = (innerHeight - b.top) / (innerHeight + b.height);
       const ratio = el.classList.contains("hero") ? -b.top / b.height : (travel - .5) * 2;
       el.style.setProperty("--travel", Math.max(-1, Math.min(1, ratio)).toFixed(4));
@@ -241,7 +291,7 @@
     }
     schedule();
   }, {rootMargin:"70px"});
-  for (const el of document.querySelectorAll(".hero, .perk-art, .mosaic")) active.observe(el);
+  for (const el of document.querySelectorAll(".hero, .perk-art, .mosaic, .lesson-audience")) active.observe(el);
   window.addEventListener("scroll", schedule, {passive:true});
   window.addEventListener("resize", schedule);
   reduced.addEventListener?.("change", schedule);
