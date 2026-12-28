@@ -1,0 +1,53 @@
+#signup {
+  width:min(358px,calc(100% - 24px));max-width:calc(100% - 24px);
+  max-height:calc(100dvh - 32px);padding:25px 22px 22px;
+  background:linear-gradient(155deg,#ddfaf5,transparent 40%),#fff;
+  border-radius:26px;box-shadow:0 20px 64px #062c2940;
+  overscroll-behavior:contain;
+}
+.signup-close {
+  position:absolute;top:13px;right:12px;display:grid;place-items:center;
+  width:40px;height:40px;border-radius:50%;color:var(--ink);
+}
+.signup-close:active {background:#daf1ec}
+.signup-date {display:flex;align-items:center;gap:4px;color:var(--teal);font-weight:650;font-size:14px}
+.signup-date svg {margin-right:3px}
+#signup-title {font-size:clamp(24px,7.1vw,28px);line-height:1.13;letter-spacing:-.04em;margin:18px 0 22px}
+#signup-title span {white-space:nowrap}
+#signup label {display:block;font-size:14px;font-weight:650;margin:14px 0 6px}
+#signup #signup-phone {
+  padding:13px 14px;width:100%;height:52px;border-radius:13px;font:400 16px/1.25 Onest,Arial,sans-serif;
+  color:var(--ink);background:white;border:1px solid #b8d9d4;outline:none;
+}
+#signup input::placeholder {color:#698783}
+#signup input:focus {border-color:var(--teal);box-shadow:0 0 0 3px #0ab79a1c}
+#signup input[aria-invalid=true] {border-color:#c01c31}
+#signup .iti {display:block;width:100%;--iti-hover-color:#e7f8f4;--iti-border-color:#b8d9d4;--iti-icon-color:#45625e}
+#signup .iti__selected-country {border-radius:12px 0 0 12px;padding-right:9px}
+#signup .iti__selected-dial-code {font-size:15px;font-weight:550}
+#signup:has(.iti__selected-country[aria-expanded=true]) :is(#signup-title,label,.cta,.signup-policy,#signup-error,#signup-phone,.iti__selected-country) {visibility:hidden}
+/* Keep the picker inside the native dialog, overriding the vendor's inline placement. */
+#signup .iti__country-selector {
+  top:-108px!important;bottom:auto!important;background:white;overflow:hidden;
+  border:1px solid #b8d9d4;border-radius:13px;box-shadow:0 8px 28px #092f2f14;
+}
+#signup .iti__country-list {height:234px;max-height:calc(85dvh - 90px);overscroll-behavior:contain}
+#signup .iti__country {min-height:44px;font-size:14px}
+#signup .iti__country-name {white-space:normal}
+#signup .iti__search-input {height:44px;font:400 16px Onest,Arial,sans-serif;color:var(--ink)}
+#signup .cta {margin-top:20px;font-weight:700;font-size:clamp(13px,3.9vw,15px);min-height:54px}
+#signup .cta:disabled {opacity:.75;cursor:progress}
+#signup-error {color:#b11328;font-size:14px;line-height:19px;margin-top:12px}
+.signup-policy {text-align:center;color:var(--body);font-size:12px;line-height:18px;margin-top:14px}
+.signup-policy a {text-decoration:underline;text-underline-offset:3px;color:var(--teal)}
+#signup-success p {color:var(--body)}
+@media(max-width:359px),(max-height:550px) {
+  #signup {padding:19px 16px 16px}
+  #signup-title {margin:12px 0 16px}
+  #signup .signup-close {top:9px;right:8px}
+  #signup .iti__country-selector {top:-90px!important}
+  #signup .iti__country-list {height:208px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #signup[open] {animation:reveal .26s var(--ease)}
+}

@@ -177,9 +177,6 @@ section.final {background:linear-gradient(#c1f4eb,#e9fbf8);text-align:center;pad
 html:has(dialog[open]) { overflow:hidden }
 dialog { margin:auto; border:0; padding:0; border-radius:22px; color:var(--ink); max-width:92vw; max-height:94vh }
 dialog::backdrop { background:rgb(2 24 22 / .69); backdrop-filter:blur(6px) }
-#notice { width:min(350px,90vw); text-align:center; padding:30px 24px; background:var(--pale) }
-#notice h2 { font-size:26px; line-height:1.15; letter-spacing:-.035em; text-wrap:balance }
-#notice button { display:block; padding:14px; background:var(--ink); border-radius:40px; color:white; margin:23px auto 0; width:100%; font-weight:650 }
 #story-player { width:min(92vw,390px); color:white; background:#071615; border-radius:16px; overflow:hidden }
 #story-player header { display:flex; justify-content:space-between; align-items:center; padding:4px 5px 4px 18px }
 #story-player h2 { font-size:17px; letter-spacing:-.02em; font-weight:650 }

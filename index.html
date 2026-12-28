@@ -9,12 +9,16 @@
   <meta name="description" content="Безкоштовний онлайн-урок з Женею Коваленко про створення AI-мультфільмів для компаній та експертів. Програма, приклади робіт та історії учениць.">
   <link rel="icon" href="data:,">
   <script>if(new URLSearchParams(location.search).get("style")==="cinema")document.documentElement.classList.add("cinema")</script>
-  <link rel="stylesheet" href="site.css?v=calendar20">
+  <link rel="stylesheet" href="site.css?v=signup21">
+  <link rel="stylesheet" href="assets/phone/css/intlTelInput.min.css">
+  <link rel="stylesheet" href="signup.css?v=signup21">
   <link rel="stylesheet" href="reel.css?v=arc20">
   <link rel="stylesheet" href="middle.css?v=stack15">
   <script src="reel.js?v=arc20" defer></script>
-  <script src="site.js?v=stack15" defer></script>
+  <script src="site.js?v=signup21" defer></script>
   <script src="slides.js?v=play19" defer></script>
+  <script src="assets/phone/js/intlTelInputWithUtils.min.js" defer></script>
+  <script src="signup.js?v=signup21" defer></script>
 </head>
 <body>
 <main>
@@ -349,7 +353,7 @@
 </main>
 
 <div class="registration-dock">
-  <button class="cta" type="button" data-registration aria-controls="registration">
+  <button class="cta" type="button" data-registration aria-controls="signup" aria-haspopup="dialog">
     <span class="cta-label">Зареєструватись безкоштовно</span>
     <svg class="cta-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
       <path d="M4.5 15.5 15.5 4.5M5 4.5h10.5V15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -357,9 +361,31 @@
   </button>
 </div>
 
-<dialog id="notice" aria-labelledby="notice-title">
-  <h2 id="notice-title">Реєстрацію ще не відкрито</h2>
-  <button type="button" data-close autofocus>Зрозуміло</button>
+<dialog id="signup" aria-labelledby="signup-title">
+  <button class="signup-close" type="button" data-close aria-label="Закрити" autofocus>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="signup-date">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4.5" width="18" height="16.5" rx="4"/><path d="M7.5 2.5v4M16.5 2.5v4M3 9.5h18M9 15l2 2 4-4"/>
+    </svg>
+    <time data-date><span>Завтра</span></time> <time datetime="19:00">о 19:00</time>
+  </div>
+  <h2 id="signup-title">Реєстрація на<br><span>безкоштовний урок</span></h2>
+  <form method="dialog" novalidate>
+    <label for="signup-phone">Номер телефону</label>
+    <input id="signup-phone" type="tel" name="phone" placeholder="Номер телефону" inputmode="tel" autocomplete="tel" required>
+    <p id="signup-error" role="alert" hidden></p>
+    <button type="submit" class="cta">
+      <span>Зареєструватись безкоштовно</span>
+      <svg class="cta-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.5 15.5 15.5 4.5M5 4.5h10.5V15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="signup-policy">Після реєстрації відкриється Telegram.<br><a href="https://www.kovalenko-ai.com/2/policy-aicreator/" target="_blank" rel="noopener noreferrer">Політика конфіденційності</a></p>
+  </form>
+  <div id="signup-success" hidden>
+    <p role="status"></p>
+    <a class="cta" rel="noreferrer" hidden>Відкрити Telegram</a>
+  </div>
 </dialog>
 <dialog id="story-player" aria-labelledby="story-title">
   <header>

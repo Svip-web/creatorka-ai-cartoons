@@ -2,7 +2,7 @@
   "use strict";
 
   // Use Kyiv calendar days, including when midnight falls near a DST change.
-  const day = document.querySelector("[data-date]");
+  const dates = document.querySelectorAll("[data-date]");
   const kyivDate = timeZone => new Intl.DateTimeFormat("uk-UA", {
     timeZone, year: "numeric", month: "numeric", day: "numeric"
   });
@@ -15,15 +15,16 @@
   function showDate() {
     const parts = Object.fromEntries(kyiv.formatToParts(new Date()).map(p => [p.type, p.value]));
     const tomorrow = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day + 1));
-    day.dateTime = tomorrow.toISOString().slice(0, 10);
-    day.querySelector("span").textContent = label.format(tomorrow);
+    dates.forEach(day => {
+      day.dateTime = tomorrow.toISOString().slice(0, 10);
+      day.querySelector("span").textContent = label.format(tomorrow);
+    });
   }
   showDate();
   window.addEventListener("pageshow", showDate);
   document.addEventListener("visibilitychange", showDate);
   setInterval(showDate, 60000);
 
-  const notice = document.querySelector("#notice");
   const cinema = document.querySelector("#cinema");
   const player = cinema.querySelector("video");
   const error = cinema.querySelector("p");
@@ -36,32 +37,24 @@
   if (reduced.matches) setCount(224);
   else [222, 223, 224].forEach((value, i) => setTimeout(() => setCount(value), (i + 1) * 1000));
 
-  // One thumb-reachable action. Use the current section's wording until the final form.
+  // One thumb-reachable action, with the wording of the current section.
   const action = document.querySelector(".registration-dock .cta");
   const actionLabel = action.querySelector(".cta-label");
   const sections = [...document.querySelectorAll("main > section")];
-  let onLast = false, dockFrame = 0;
+  let dockFrame = 0;
   function updateAction() {
     dockFrame = 0;
     const last = registration.getBoundingClientRect();
-    onLast = last.top < innerHeight * .52 || last.bottom <= innerHeight + 2;
+    const onLast = last.top < innerHeight * .52 || last.bottom <= innerHeight + 2;
     const visible = sections.find(section => section.getBoundingClientRect().bottom > innerHeight * .48);
     const label = (onLast ? registration : visible)?.dataset.cta || sections[0].dataset.cta;
     if (actionLabel.textContent !== label) actionLabel.textContent = label;
-    action.setAttribute("aria-controls", onLast ? notice.id : registration.id);
-    if (onLast) action.setAttribute("aria-haspopup", "dialog");
-    else action.removeAttribute("aria-haspopup");
   }
   function queueDock() {
     if (!dockFrame) dockFrame = requestAnimationFrame(updateAction);
   }
   for (const event of ["scroll", "resize", "pageshow"]) window.addEventListener(event, queueDock, { passive:true });
   updateAction();
-  action.addEventListener("click", () => {
-    updateAction();
-    if (onLast) notice.showModal();
-    else registration.scrollIntoView({ behavior:reduced.matches ? "auto" : "smooth", block:"start" });
-  });
 
   document.querySelectorAll("[data-work]").forEach(button => {
     button.setAttribute("aria-haspopup", "dialog");
