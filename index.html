@@ -9,12 +9,12 @@
   <meta name="description" content="Безкоштовний онлайн-урок з Женею Коваленко про створення AI-мультфільмів для компаній та експертів. Програма, приклади робіт та історії учениць.">
   <link rel="icon" href="data:,">
   <script>if(new URLSearchParams(location.search).get("style")==="cinema")document.documentElement.classList.add("cinema")</script>
-  <link rel="stylesheet" href="site.css?v=reels13">
+  <link rel="stylesheet" href="site.css?v=scroll14">
   <link rel="stylesheet" href="reel.css?v=reels13">
-  <link rel="stylesheet" href="middle.css?v=reels13">
+  <link rel="stylesheet" href="middle.css?v=scroll14">
   <script src="reel.js?v=reels13" defer></script>
-  <script src="site.js?v=reels13" defer></script>
-  <script src="slides.js?v=reels13" defer></script>
+  <script src="site.js?v=scroll14" defer></script>
+  <script src="slides.js?v=scroll14" defer></script>
 </head>
 <body>
 <main>
@@ -189,6 +189,7 @@
 </section>
 
 <section data-cta="Зайняти місце безкоштовно" id="income" class="lesson-middle lesson-income" aria-labelledby="income-heading">
+ <div class="income-scroll">
   <div class="wrap">
     <h2 id="income-heading">Скільки можна <br class="lesson-break">заробляти на <br class="lesson-break"><span>AI-контенті?</span></h2>
     <div class="income-chart">
@@ -217,6 +218,7 @@
     </ol>
     </div>
   </div>
+ </div>
 </section>
 
   <section data-cta="Хочу на безкоштовний урок" id="results" class="results" aria-labelledby="results-heading">
@@ -345,7 +347,12 @@
 </main>
 
 <div class="registration-dock">
-  <button class="cta" type="button" data-registration aria-controls="registration">Зареєструватись безкоштовно</button>
+  <button class="cta" type="button" data-registration aria-controls="registration">
+    <span class="cta-label">Зареєструватись безкоштовно</span>
+    <svg class="cta-arrow" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+      <path d="M4.5 15.5 15.5 4.5M5 4.5h10.5V15" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
 </div>
 
 <dialog id="notice" aria-labelledby="notice-title">

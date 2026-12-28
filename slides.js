@@ -5,12 +5,12 @@
   // Only run a slide clock while its section is visible and no player is open.
   function cycle(region, duration, step, sync) {
     let visible = !("IntersectionObserver" in window);
-    let timer, stopped = false;
+    let timer;
     function refresh() {
       clearTimeout(timer);
       const playing = visible && !document.hidden && !reduced.matches && !document.querySelector("dialog[open]");
       sync?.(playing);
-      if (playing && !stopped) timer = setTimeout(() => { step(); refresh(); }, duration);
+      if (playing) timer = setTimeout(() => { step(); refresh(); }, duration);
     }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(entries => {
@@ -24,7 +24,7 @@
     document.addEventListener("visibilitychange",refresh);
     reduced.addEventListener?.("change",refresh);
     refresh();
-    return {refresh, stop() {stopped = true; refresh();}};
+    return {refresh};
   }
 
   function swipe(area, move) {
@@ -52,10 +52,13 @@
 
   // The complete level descriptions stay readable as a list without JavaScript.
   function incomeChart(chart) {
+    const track = chart.closest(".income-scroll");
+    const scene = track.querySelector(".wrap");
+    const dock = document.querySelector(".registration-dock");
     const tablist = chart.querySelector(".stage-tabs");
     const levels = [...chart.querySelectorAll(".lesson-levels li")];
     const wrap = n => (n + levels.length) % levels.length;
-    let active = 0;
+    let active = -1, pinTop = 0, distance = 0, frame = 0;
     const tabs = levels.map((level,i) => {
       const tab = document.createElement("button");
       tab.type = "button";
@@ -88,20 +91,55 @@
       return tab;
     });
     function select(i, manual=false) {
+      // A tap, keyboard change or horizontal swipe should keep the next scroll
+      // in sync. Inside the sticky range only the selected content changes.
+      if (manual && distance) {
+        const offset = track.getBoundingClientRect().top - pinTop;
+        window.scrollBy({top:offset + distance * (i + .5) / levels.length,behavior:"instant"});
+      }
+      if (i === active) return;
       active = i;
       tabs.forEach((tab,j) => {
         tab.tabIndex = j===i ? 0 : -1;
         tab.setAttribute("aria-selected",String(j===i));
-        levels[j].hidden = j!==i;
+        levels[j].setAttribute("aria-hidden",String(j!==i));
       });
-      if (manual) clock.stop();
+    }
+    function syncScroll() {
+      frame = 0;
+      if (!distance) return;
+      const progress = (pinTop - track.getBoundingClientRect().top) / distance;
+      const index = Math.floor(progress * levels.length);
+      select(Math.max(0,Math.min(index,levels.length-1)));
+    }
+    function queueScroll() {
+      if (distance && !frame) frame = requestAnimationFrame(syncScroll);
+    }
+    function measure() {
+      // On short screens, let the heading scroll away. If the chart itself
+      // cannot fit above the dock, keep normal page flow and manual tabs.
+      const space = innerHeight - dock.offsetHeight;
+      const fits = space >= chart.offsetHeight + 16 && CSS.supports("position","sticky");
+      pinTop = Math.round((space - scene.offsetHeight) / 2);
+      if (pinTop < 8) pinTop = Math.min(8,chart.offsetHeight - scene.offsetHeight + 8);
+      scene.style.setProperty("--pin-top",pinTop + "px");
+      track.classList.toggle("is-pinned",fits);
+      distance = fits ? track.offsetHeight - scene.offsetHeight : 0;
+      queueScroll();
     }
     tablist.hidden = false;
     chart.classList.add("interactive");
     select(0);
-    const clock = cycle(chart,5200,()=>select(wrap(active+1)));
     swipe(chart,dir=>select(wrap(active+dir),true));
-    tablist.addEventListener("focusin",clock.stop);
+    window.addEventListener("scroll",queueScroll,{passive:true});
+    window.addEventListener("resize",measure);
+    window.addEventListener("pageshow",measure);
+    if ("ResizeObserver" in window) {
+      const observer = new ResizeObserver(measure);
+      observer.observe(scene);
+      observer.observe(dock);
+    }
+    measure();
   }
 
   function storySlider(slider) {

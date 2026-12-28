@@ -49,6 +49,10 @@ section.lesson-middle {padding-block:44px}
 .invitation p {margin-top:8px}
 
 /* One selected stage, with the four time periods always in reach. */
+.income-scroll.is-pinned > .wrap {position:sticky;top:var(--pin-top)}
+.income-scroll.is-pinned::after {
+  content:"";display:block;height:clamp(640px,108vh,1080px);height:clamp(640px,108svh,1080px);
+}
 .income-chart {margin-top:25px;padding:19px 18px 22px;border-radius:26px;overflow:hidden;color:#e6fffa;background:radial-gradient(ellipse at 100% 0,#126d60,transparent 80%),#073b3a}
 .stage-tabs {
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
@@ -70,7 +74,10 @@ section.lesson-middle {padding-block:44px}
 .stage-tab[aria-selected=true] .stage-bar::after {content:"";position:absolute;left:50%;bottom:12px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);border-bottom:2px solid #69341e;border-right:2px solid #69341e}
 .income-chart .lesson-levels {margin-top:18px;border-top:1px solid #a8ece140;padding-top:18px}
 .income-chart.interactive {touch-action:pan-y pinch-zoom}
-.income-chart.interactive .lesson-levels {min-height:213px}
+.income-chart.interactive .lesson-levels {display:grid;min-height:213px}
+/* Reserve the tallest description so the pinned chart never changes height. */
+.income-chart.interactive .lesson-levels li {grid-area:1/1}
+.income-chart.interactive .lesson-levels li[aria-hidden=true] {visibility:hidden}
 .lesson-levels li h3 {color:#fff;letter-spacing:-.022em;line-height:24px;font-size:18px}
 .lesson-levels p {color:#d0eee8}
 .lesson-levels strong {color:white}
@@ -80,7 +87,9 @@ section.lesson-middle {padding-block:44px}
 .lesson-rate span {color:#bdfdf1}
 .income-chart.interactive .lesson-rate span {display:none}
 .income-chart:not(.interactive) li+li {margin-top:24px}
-@media(max-height:680px) {
+@media(max-height:730px) {
+  .lesson-income h2 {font-size:7cqw;line-height:1.09}
+  .lesson-income .lesson-break {display:none}
   .stage-tab {height:134px}
   .income-chart.interactive .lesson-levels {min-height:199px}
   .lesson-income .income-chart {margin-top:18px}
@@ -106,7 +115,7 @@ section.lesson-middle {padding-block:44px}
   .income-chart.entered .stage-tab:nth-child(2) .stage-bar {animation-delay:.09s}
   .income-chart.entered .stage-tab:nth-child(3) .stage-bar {animation-delay:.18s}
   .income-chart.entered .stage-tab:nth-child(4) .stage-bar {animation-delay:.27s}
-  .income-chart.interactive li:not([hidden]) {animation:typeset .45s var(--ease) both}
+  .income-chart.interactive li[aria-hidden=false] {animation:typeset .28s var(--ease) both}
   .lesson-people li.entered .audience-icon {animation:lift .75s var(--ease) .1s both}
   .gift-mark {animation:gift 3.5s var(--ease) infinite}
   .perk-art img {scale:1.06;translate:0 calc(var(--travel,0) * -2.7%)}

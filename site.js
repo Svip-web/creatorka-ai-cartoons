@@ -38,6 +38,7 @@
 
   // One thumb-reachable action. Use the current section's wording until the final form.
   const action = document.querySelector(".registration-dock .cta");
+  const actionLabel = action.querySelector(".cta-label");
   const sections = [...document.querySelectorAll("main > section")];
   let onLast = false, dockFrame = 0;
   function updateAction() {
@@ -46,7 +47,7 @@
     onLast = last.top < innerHeight * .52 || last.bottom <= innerHeight + 2;
     const visible = sections.find(section => section.getBoundingClientRect().bottom > innerHeight * .48);
     const label = (onLast ? registration : visible)?.dataset.cta || sections[0].dataset.cta;
-    if (action.textContent !== label) action.textContent = label;
+    if (actionLabel.textContent !== label) actionLabel.textContent = label;
     action.setAttribute("aria-controls", onLast ? notice.id : registration.id);
     if (onLast) action.setAttribute("aria-haspopup", "dialog");
     else action.removeAttribute("aria-haspopup");

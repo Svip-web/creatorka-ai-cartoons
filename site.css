@@ -46,7 +46,7 @@ section:not(.hero) {padding-block:44px}
   box-shadow:0 5px 13px -4px #b009252b,inset 0 1px 1px #ffffff29;
   transition:transform .25s var(--ease),box-shadow .25s var(--ease)
 }
-.cta::after {content:"";width:20px;height:20px;flex:none;background:url("assets/tiffany-arrow.svg") center no-repeat;transition:transform .3s var(--ease)}
+.cta-arrow {display:block;flex:none;transition:transform .3s var(--ease)}
 .cta:active {transform:scale(.98)}
 
 /* The date is updated by site.js using the Kyiv calendar. */
@@ -153,7 +153,7 @@ section.final {background:linear-gradient(#c1f4eb,#e9fbf8);text-align:center;pad
 }
 @media(hover:hover) {
   .cta:hover {transform:translateY(-2px);box-shadow:0 7px 18px #b112252a}
-  .cta:hover::after {transform:translate(2px,-2px)}
+  .cta:hover .cta-arrow {transform:translate(2px,-2px)}
   :is(.pass,.work,.portraits button):hover video {transform:scale(1.04)}
 }
 html:has(dialog[open]) { overflow:hidden }
