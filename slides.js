@@ -190,5 +190,6 @@
   }
 
   incomeChart(document.querySelector(".income-chart"));
-  storySlider(document.querySelector(".story-slider"));
+  const reviews = document.querySelector(".story-slider");
+  if (reviews) storySlider(reviews);
 })();
