@@ -1,64 +1,113 @@
-section.lesson-middle {padding-block:48px}
-.lesson-middle ol {list-style:none;margin-top:28px}
-.lesson-middle .cta {margin-top:28px}
+section.lesson-middle {padding-block:44px}
+.lesson-middle ol {list-style:none;margin-top:26px}
 .lesson-middle li h3,.lesson-extras h3 {font-size:19px;line-height:23px;letter-spacing:-.028em}
 .lesson-middle p {font-size:15px;line-height:21px}
 .lesson-middle em {font-style:normal}
 .lesson-audience h2 {font-size:7.95cqw;line-height:1.13}
-.lesson-people li {position:relative;padding-left:54px}
-.lesson-people li+li {border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
-.audience-icon {position:absolute;left:0;background:#d9f8f2;border-radius:13px;display:grid;place-items:center;width:40px;height:40px}
-.lesson-people p {margin-top:7px}
-.lesson-audience .cta {font-size:17px}
+.lesson-people {display:grid;gap:12px}
+.lesson-people li {
+  display:grid;grid-template-columns:43px 1fr;align-items:center;column-gap:12px;row-gap:12px;
+  padding:18px 17px 19px;border-radius:22px;border:1px solid #c5efe6;
+  background:linear-gradient(125deg,#d9f8f2,#effbf8);
+}
+.lesson-people li:nth-child(2),.lesson-people li:nth-child(3) {background:#f2faf8;border-color:#d7eeea}
+.audience-icon {display:grid;place-items:center;border-radius:15px;color:#064b46;width:43px;height:43px;background:white;box-shadow:0 3px 10px #0360580d}
+.lesson-people li:nth-child(2) .audience-icon,.lesson-people li:nth-child(3) .audience-icon {background:#ffdfc9}
+.lesson-people p {grid-column:1/-1;color:#325553}
 
 .lesson-program {background:var(--paper)}
 .program-title h2 {line-height:38px}
-.lesson-topics {position:relative;counter-reset:topic;--rail-height:calc(100% - 68px)}
-.lesson-topics::before,.lesson-topics::after {content:"";position:absolute;left:16px;top:17px;width:2px;height:var(--rail-height);border-radius:2px;pointer-events:none;background:#bae9e1}
-.lesson-topics::after {background:#0d9083;transform-origin:top}
-.lesson-topics li {counter-increment:topic;position:relative;z-index:1;padding-left:50px}
-.lesson-topics li+li {margin-top:23px}
-.lesson-topics li::before {content:counter(topic,decimal-leading-zero);display:grid;place-items:center;position:absolute;left:0;top:0;background:#bef4ea;color:#044947;font-size:13px;font-weight:700;letter-spacing:-.01em;width:34px;height:34px;border-radius:50%}
-.lesson-topics li:first-child::before {color:#fff;background:#044947}
-.lesson-topics li h3 {font-size:17px;line-height:22px;letter-spacing:-.02em}
-.lesson-topics p {margin-top:6px}
+.lesson-topics {position:relative;counter-reset:topic;--rail-height:calc(100% - 100px)}
+.lesson-topics::before,.lesson-topics::after {content:"";position:absolute;left:14px;top:15px;width:2px;height:var(--rail-height);border-radius:2px;pointer-events:none;background:#bae9e1}
+.lesson-topics::after {background:#139989;transform-origin:top}
+.lesson-topics li {
+  counter-increment:topic;position:relative;z-index:1;padding-left:41px;
+  display:grid;grid-template-columns:minmax(0,1fr) 24cqw;grid-template-rows:min-content 1fr;gap:7px 12px;
+}
+.lesson-topics li+li {margin-top:29px}
+.lesson-topics li::before {content:counter(topic,decimal-leading-zero);display:grid;place-items:center;position:absolute;left:0;top:0;background:#bef4ea;color:#044947;font-size:12px;font-weight:700;letter-spacing:-.01em;width:30px;height:30px;border-radius:50%}
+.lesson-topics li:first-child::before,.lesson-topics li:last-child::before {color:white;background:#044947}
+.lesson-topics li h3 {font-size:17px;line-height:20.5px;letter-spacing:-.025em;overflow-wrap:break-word}
+.lesson-topics .unbroken {white-space:nowrap}
+.topic-art {
+  grid-area:1/2/3/3;align-self:start;width:100%;height:auto;aspect-ratio: .82;object-fit:cover;
+  border-radius:15px;box-shadow:0 4px 14px #06433d12;
+}
+.lesson-topics p {font-size:14.5px;line-height:20px}
 .lesson-topics strong {font-weight:600}
 .lesson-price b {color:#00786f;font-weight:800}
-.lesson-extras {margin-top:28px}
-.perks,.invitation {background:white;padding:20px;border-radius:18px}
+.lesson-extras {margin-top:32px}
+.perks,.invitation {padding:19px 18px;border-radius:22px;background:white}
 .lesson-extras h3 {font-size:18px;color:#044947;letter-spacing:-.024em}
-.perk-art {display:flex;align-items:center;justify-content:space-evenly;background:#e8fbf7;border-radius:15px;padding:4px 0;margin:13px 0}
-.perk-art img {width:42%;height:auto}
-.perk-art b {width:27px;height:27px;border-radius:50%;color:#044947;background:white;text-align:center;font-size:20px;line-height:27px}
-.invitation {background:#cdf6ee;margin-top:12px}
+.perks {background:linear-gradient(140deg,#ffe0c8,#fff2e7);color:#563d34;overflow:hidden}
+.perks h3,.perks strong {color:#442d22}
+.gift-title {display:flex;align-items:center;gap:12px}
+.gift-mark {display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:15px;background:#fffaf5;color:#b43f27;box-shadow:0 3px 10px #9b492510}
+.perk-art {margin:16px -5px 14px;overflow:hidden;border-radius:14px}
+.perk-art img {width:100%;height:auto;display:block}
+.invitation {background:#ccf5ed;margin-top:12px}
 .invitation p {margin-top:8px}
 
-.lesson-levels li+li {margin-top:21px;padding-top:21px;border-top:1px solid var(--line)}
-.lesson-levels li {--bar-width:20%;--bar-color:#8ce3d5}
-.lesson-levels li:nth-child(2) {--bar-width:36.4%;--bar-color:#58ccbb}
-.lesson-levels li:nth-child(3) {--bar-width:64.75%;--bar-color:#16ab9b}
-.lesson-levels li:nth-child(4) {--bar-width:100%;--bar-color:#077b70}
-.lesson-levels li h3 {letter-spacing:-.024em;line-height:24px}
-.lesson-rate {position:relative;display:flex;justify-content:space-between;align-items:baseline;flex-direction:row-reverse;margin:9px 0;padding-bottom:16px;letter-spacing:-.015em;font-size:14px;line-height:22px}
-.lesson-rate b {color:var(--teal);font-size:16px;letter-spacing:-.02em}
-.lesson-rate small {font-size:inherit}
-.lesson-rate::before,.lesson-rate::after {position:absolute;left:0;bottom:0;content:"";display:block;height:7px;border-radius:6px;width:100%;background:#ebfaf7}
-.lesson-rate::after {transform-origin:left;background:var(--bar-color);width:var(--bar-width)}
+/* One selected stage, with the four time periods always in reach. */
+.income-chart {margin-top:25px;padding:19px 18px 22px;border-radius:26px;overflow:hidden;color:#e6fffa;background:radial-gradient(ellipse at 100% 0,#126d60,transparent 80%),#073b3a}
+.stage-tabs {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  position:relative;isolation:isolate;
+}
+.stage-tabs::before {content:"";position:absolute;inset:0 0 31px;background:repeating-linear-gradient(to top,#ffffff20 0 1px,transparent 1px 30px);z-index:-1}
+.stage-tab {display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:167px;gap:10px;color:#cef6ee;transition:color .25s}
+.stage-bar {
+  position:relative;display:block;width:85%;height:24%;border-radius:10px 10px 3px 3px;
+  background:linear-gradient(180deg,#a3e9d9,#45aa98);opacity:.75;transform-origin:bottom;
+  transition:opacity .35s,box-shadow .35s;
+}
+.stage-tab:nth-child(2) .stage-bar {height:40%}
+.stage-tab:nth-child(3) .stage-bar {height:57%}
+.stage-tab:nth-child(4) .stage-bar {height:77%}
+.stage-term {font-size:12px;font-weight:600;letter-spacing:-.015em;line-height:21px;white-space:nowrap}
+.stage-tab[aria-selected=true] {color:#ffca9f}
+.stage-tab[aria-selected=true] .stage-bar {opacity:1;background:linear-gradient(#ffd9b6,#ff9d6c);box-shadow:0 0 20px #ffa57526}
+.stage-tab[aria-selected=true] .stage-bar::after {content:"";position:absolute;left:50%;bottom:12px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);border-bottom:2px solid #69341e;border-right:2px solid #69341e}
+.income-chart .lesson-levels {margin-top:18px;border-top:1px solid #a8ece140;padding-top:18px}
+.income-chart.interactive {touch-action:pan-y pinch-zoom}
+.income-chart.interactive .lesson-levels {min-height:213px}
+.lesson-levels li h3 {color:#fff;letter-spacing:-.022em;line-height:24px;font-size:18px}
+.lesson-levels p {color:#d0eee8}
+.lesson-levels strong {color:white}
+.lesson-rate {display:flex;flex-direction:column;gap:2px;margin:9px 0 13px;letter-spacing:-.015em;font-size:14px;line-height:22px}
+.lesson-rate b {display:block;color:#ffca9f;font-size:9.1cqw;line-height:1.1;letter-spacing:-.045em}
+.lesson-rate small {display:block;font-size:14px;line-height:20px;letter-spacing:-.015em;font-weight:500;color:#ffdec4;margin-top:2px}
+.lesson-rate span {color:#bdfdf1}
+.income-chart.interactive .lesson-rate span {display:none}
+.income-chart:not(.interactive) li+li {margin-top:24px}
+@media(max-height:680px) {
+  .stage-tab {height:134px}
+  .income-chart.interactive .lesson-levels {min-height:199px}
+  .lesson-income .income-chart {margin-top:18px}
+  section.lesson-income {padding-top:32px}
+}
 @media(max-width:365px) {
-  .lesson-people li {padding-left:48px}
-  .lesson-people li h3 {font-size:5cqw}
-  .lesson-rate {font-size:12px}
-  .lesson-rate b {font-size:4.1cqw}
-  .lesson-topics li {padding-left:44px}
+  .lesson-people li {padding:15px;column-gap:10px}
+  .lesson-people li h3 {font-size:17px;line-height:20px}
+  .lesson-topics li {padding-left:38px;grid-template-columns:minmax(0,1fr) 21cqw;gap:7px 9px}
   .lesson-topics li h3 {font-size:16px}
-  .perks,.invitation {padding:16px}
+  .lesson-topics li p {grid-column:1/-1}
+  .topic-art {grid-row:1;aspect-ratio:1/1.1}
+  .perks,.invitation,.income-chart {padding:15px}
+  .lesson-extras h3 {font-size:17px;line-height:21px}
+  .stage-term {font-size:11px}
 }
 @keyframes guide {0% {transform:scaleY(0)} 97.5% {transform:scaleY(1)} 100% {transform:scaleY(0)}}
-@keyframes earn {0%,60%,100% {transform:scaleX(1)} 26.667% {transform:scaleX(0)}}
+@keyframes grow {from {transform:scaleY(.04)} to {transform:scaleY(1)}}
+@keyframes gift {0%,80%,100% {rotate:0deg} 85% {rotate:-8deg} 90% {rotate:7deg} 95% {rotate:-3deg}}
 @media(prefers-reduced-motion:no-preference) {
-  .lesson-topics::after {animation:guide 6s linear infinite}
-  .lesson-levels .entered .lesson-rate::after {animation:earn 6s ease-in-out infinite}
+  .lesson-topics::after {animation:guide 8s linear infinite}
+  .income-chart.entered .stage-bar {animation:grow .75s var(--ease) both}
+  .income-chart.entered .stage-tab:nth-child(2) .stage-bar {animation-delay:.09s}
+  .income-chart.entered .stage-tab:nth-child(3) .stage-bar {animation-delay:.18s}
+  .income-chart.entered .stage-tab:nth-child(4) .stage-bar {animation-delay:.27s}
+  .income-chart.interactive li:not([hidden]) {animation:typeset .45s var(--ease) both}
   .lesson-people li.entered .audience-icon {animation:lift .75s var(--ease) .1s both}
-  .perk-art img:first-child {rotate:calc(var(--travel,0) * 9deg)}
-  .perk-art img:last-child {rotate:calc(var(--travel,0) * -9deg)}
+  .gift-mark {animation:gift 3.5s var(--ease) infinite}
+  .perk-art img {scale:1.06;translate:0 calc(var(--travel,0) * -2.7%)}
 }

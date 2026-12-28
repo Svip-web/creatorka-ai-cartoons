@@ -41,6 +41,17 @@
     let index = cinema ? 8 : 0, shown = -1, wanted = !reduced.matches;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
     let moving = false, drag = null, pending = 0, suppressClickUntil = 0;
+    // Keep the reel moving when a phone suppresses autoplay or stalls on one clip.
+    let advanceTimer, manualPause = false;
+    function autoStep() {
+      clearTimeout(advanceTimer);
+      if (manualPause || reduced.matches || !visible || !awake || document.hidden ||
+          moving || drag?.active || document.querySelector("dialog[open]")) return;
+      advanceTimer = setTimeout(() => {
+        if (drag) { autoStep(); return; }
+        advance(1, false);
+      }, 4600);
+    }
     let video = stage.querySelector("video");
     const cards = [...stage.querySelectorAll(".reel__card")];
     if (!video || cards.length !== 3) return;
@@ -74,7 +85,7 @@
       views.querySelector("b").textContent = films[i].views;
       views.setAttribute("aria-label", "Приклад кількості переглядів: " + films[i].views);
       views.hidden = false;
-      const phrase = wanted ? "Призупинити" : "Відтворити";
+      const phrase = wanted && !video.error ? "Призупинити" : "Відтворити";
       toggle.setAttribute("aria-label", phrase + " мультфільм " + (i + 1) + " із " + total);
       root.toggleAttribute("data-playing", wanted);
     }
@@ -132,6 +143,7 @@
     }
     function playIfVisible() {
       const id = ++pending;
+      autoStep();
       if (document.querySelector("dialog[open]") || !wanted || !visible || !awake || document.hidden || moving || drag?.active) {
         syncPreviews(false);
         video.pause();
@@ -143,9 +155,8 @@
       const attempt = video.play();
       if (attempt) attempt.catch(() => {
         if (pending !== id) return;
-        wanted = false;
         syncPreviews(false);
-        controls(shown);
+        if (!reduced.matches) controls(shown);
       });
     }
     function attach(el) {
@@ -170,7 +181,6 @@
       el.addEventListener("error", () => {
         if (video !== el) return;
         el.style.opacity = "0";
-        wanted = false;
         syncPreviews(false);
         controls(shown);
         status.textContent = "Відео не завантажилося. Спробуйте ще раз або виберіть інший мультфільм.";
@@ -181,6 +191,7 @@
     }
     function settle(step, manual) {
       if (step) {
+        if (manual && !reduced.matches) { manualPause = false; wanted = true; }
         for (const {clip} of sides) clip.remove();
         const old = video;
         video = null;
@@ -224,7 +235,8 @@
     prev.addEventListener("click", () => advance(-1));
     next.addEventListener("click", () => advance(1));
     toggle.addEventListener("click", () => {
-      wanted = !wanted;
+      wanted = !wanted || video.paused;
+      manualPause = !wanted;
       controls(shown);
       playIfVisible();
     });
@@ -285,8 +297,7 @@
     const overlay = new MutationObserver(activity);
     document.querySelectorAll("dialog").forEach(d => overlay.observe(d, {attributes:true,attributeFilter:["open"]}));
     function motionChange() {
-      if (!reduced.matches) return;
-      wanted = false;
+      wanted = !manualPause && !reduced.matches;
       controls(shown);
       playIfVisible();
     }

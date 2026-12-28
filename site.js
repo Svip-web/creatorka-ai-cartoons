@@ -36,17 +36,30 @@
   if (reduced.matches) setCount(224);
   else [222, 223, 224].forEach((value, i) => setTimeout(() => setCount(value), (i + 1) * 1000));
 
-  document.querySelectorAll("[data-registration]").forEach(button => {
-    if (!registration.contains(button)) {
-      button.setAttribute("aria-controls", registration.id);
-      button.addEventListener("click", () => {
-        registration.scrollIntoView({behavior: reduced.matches ? "auto" : "smooth", block: "start"});
-        registration.querySelector("[data-registration]").focus({preventScroll: true});
-      });
-      return;
-    }
-    button.setAttribute("aria-haspopup", "dialog");
-    button.addEventListener("click", () => notice.showModal());
+  // One thumb-reachable action. Use the current section's wording until the final form.
+  const action = document.querySelector(".registration-dock .cta");
+  const sections = [...document.querySelectorAll("main > section")];
+  let onLast = false, dockFrame = 0;
+  function updateAction() {
+    dockFrame = 0;
+    const last = registration.getBoundingClientRect();
+    onLast = last.top < innerHeight * .52 || last.bottom <= innerHeight + 2;
+    const visible = sections.find(section => section.getBoundingClientRect().bottom > innerHeight * .48);
+    const label = (onLast ? registration : visible)?.dataset.cta || sections[0].dataset.cta;
+    if (action.textContent !== label) action.textContent = label;
+    action.setAttribute("aria-controls", onLast ? notice.id : registration.id);
+    if (onLast) action.setAttribute("aria-haspopup", "dialog");
+    else action.removeAttribute("aria-haspopup");
+  }
+  function queueDock() {
+    if (!dockFrame) dockFrame = requestAnimationFrame(updateAction);
+  }
+  for (const event of ["scroll", "resize", "pageshow"]) window.addEventListener(event, queueDock, { passive:true });
+  updateAction();
+  action.addEventListener("click", () => {
+    updateAction();
+    if (onLast) notice.showModal();
+    else registration.scrollIntoView({ behavior:reduced.matches ? "auto" : "smooth", block:"start" });
   });
 
   document.querySelectorAll("[data-work]").forEach(button => {
@@ -83,7 +96,9 @@
     story.showModal();
     video.play().catch(() => { if (video.error) storyError.hidden = false; });
   }
-  stories.forEach(button => button.addEventListener("click", () => openStory(button)));
+  stories.forEach(button => button.addEventListener("click", () => {
+    if (button.getAttribute("aria-hidden") !== "true") openStory(button);
+  }));
   video.addEventListener("error", () => { if (story.open) storyError.hidden = false; });
   story.addEventListener("close", () => {
     video.pause();
@@ -153,7 +168,7 @@
     reflect();
   }
 
-  // Gallery and review tiles are silent, and only load when on screen.
+  // Gallery tiles are silent, and only load when on screen.
   const inline = [...document.querySelectorAll(".autoclip")];
   const visibleClips = new Set();
   function syncTiles() {
@@ -179,15 +194,6 @@
     inline.forEach(item => {
       item.autoplay = false;
       inFrame.observe(item);
-      if (!item.loop) {
-        const repeat = () => {
-          if (!visibleClips.has(item)) return;
-          item.currentTime = 6.5;
-          syncTiles();
-        };
-        item.addEventListener("timeupdate", () => { if (item.currentTime >= 12.4) repeat(); });
-        item.addEventListener("ended", repeat);
-      }
     });
     const dialogs = new MutationObserver(syncTiles);
     document.querySelectorAll("dialog").forEach(d => dialogs.observe(d,{attributes:true,attributeFilter:["open"]}));
@@ -208,7 +214,7 @@
       if (!reduced.matches) target.classList.add("entered");
     }
   }, { threshold: 0, rootMargin: "0px 0px -4% 0px" });
-  document.querySelectorAll("main h2, #perks-heading, .intro, .pass, .lesson-middle li, .perk-art, .portraits, .work, .market, .invitation")
+  document.querySelectorAll("main h2, #perks-heading, .intro, .pass, .lesson-people li, .lesson-topics li, .perk-art, .income-chart, .story-slider, .work, .market, .invitation")
     .forEach(el => appear.observe(el));
 
   // Only animate the shots in view. Scrolling stays native.
