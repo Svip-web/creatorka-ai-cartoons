@@ -2,13 +2,32 @@
   "use strict";
 
   // Illustrative values for the design. These are not live statistics.
-  const sampleViews = ["1,2 млн","865 тис.","2,4 млн","746 тис.","1,6 млн","928 тис.","3,1 млн","1,4 млн","2,7 млн"];
-  const total = sampleViews.length;
+  // One source for the labels and file mappings in both the reel and the gallery.
+  const films = [
+    { work:5, clip:9, views:"1,2 млн" },
+    { work:8, clip:6, views:"2,7 млн" },
+    { work:2, clip:2, views:"2,4 млн" },
+    { work:6, clip:3, views:"746 тис." },
+    { work:4, clip:4, views:"1,6 млн" },
+    { work:3, clip:7, views:"928 тис." },
+    { work:7, clip:5, views:"3,1 млн" },
+    { work:0, clip:8, views:"1,4 млн" },
+    { work:1, clip:1, views:"865 тис." }
+  ];
+  const total = films.length;
   const wrap = n => (n + total) % total;
-  const number = i => String(i + 1).padStart(2, "0");
-  const takes = [5,1,2,6,4,3,7,0,8];
-  const source = (i, type) => takes[i] === 0 ? "media/clip-08." + type
-    : "assets/work-" + number(takes[i]-1) + "." + (type === "jpg" ? "webp" : type);
+  const number = n => String(n).padStart(2, "0");
+  const source = (i, type) => films[i].work === 0 ? "media/clip-08." + type
+    : "assets/work-" + number(films[i].work) + "." + (type === "jpg" ? "webp" : type);
+
+  document.querySelectorAll(".work[data-work]").forEach(card => {
+    const film = films.find(f => f.work === Number(card.dataset.work));
+    const badge = card.querySelector(".work-views");
+    if (!film || !badge) return;
+    badge.querySelector("b").textContent = film.views;
+    badge.hidden = false;
+    card.setAttribute("aria-description", "Перегляди для прикладу: " + film.views);
+  });
   const cinema = document.documentElement.classList.contains("cinema");
 
   function init(root) {
@@ -19,7 +38,7 @@
     const status = find("status");
     const views = root.querySelector(".views");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    let index = cinema ? 1 : 0, shown = -1, wanted = !reduced.matches;
+    let index = cinema ? 8 : 0, shown = -1, wanted = !reduced.matches;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
     let moving = false, drag = null, pending = 0, suppressClickUntil = 0;
     let video = stage.querySelector("video");
@@ -52,8 +71,8 @@
     }
     function controls(i) {
       shown = i;
-      views.querySelector("b").textContent = sampleViews[i];
-      views.setAttribute("aria-label", "Приклад кількості переглядів: " + sampleViews[i]);
+      views.querySelector("b").textContent = films[i].views;
+      views.setAttribute("aria-label", "Приклад кількості переглядів: " + films[i].views);
       views.hidden = false;
       const phrase = wanted ? "Призупинити" : "Відтворити";
       toggle.setAttribute("aria-label", phrase + " мультфільм " + (i + 1) + " із " + total);
@@ -64,12 +83,13 @@
       cards.forEach((card, slot) => {
         const lane = slot - 2 - offset;
         const side = Math.min(1, Math.abs(lane));
-        const angle = cinema ? 0 : Math.sign(lane) * side * 6;
-        const shift = -50 + lane * 100;
-        const size = cinema ? 1 : 1 - side * .16;
-        const top = -50 + (cinema ? 0 : side * 5);
+        const angle = cinema ? 0 : Math.sign(lane) * side * 8;
+        const shift = -50 + lane * (cinema ? 100 : 88.5);
+        const size = cinema ? 1 : 1 - side * .1136;
+        const top = -50 + (cinema ? 0 : side * .6);
         card.style.transform = "translate3d(" + shift + "%," + top + "%,0) rotate(" + angle + "deg) scale(" + size + ")";
         card.style.opacity = Math.max(0, Math.min(1, (1.85 - Math.abs(lane)) / .75));
+        if (!cinema) card.style.height = (98.51 - 11.05 * side) + "%";
         card.toggleAttribute("data-front", slot === front);
       });
       const visualIndex = wrap(index + front - 2);
@@ -99,8 +119,8 @@
         }
         const target = cards[2 + delta];
         // Light encodes are numbered in the original upload order.
-        const rawId = [9,1,2,3,4,7,5,8,6][wrap(index + delta)];
-        const url = "media/clip-" + number(rawId-1) + ".mp4";
+        const rawId = films[wrap(index + delta)].clip;
+        const url = "media/clip-" + number(rawId) + ".mp4";
         if (clip.parentNode !== target) target.append(clip);
         if (clip.getAttribute("src") !== url) {
           clip.style.opacity = "0";
@@ -218,7 +238,7 @@
     stage.addEventListener("pointerdown", e => {
       if (!e.isPrimary || e.button !== 0 || moving) return;
       drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:performance.now(),
-              stride:Math.max(1, stage.clientWidth * (cinema ? 1 : .54)), active:false, offset:0};
+              stride:Math.max(1, stage.clientWidth * (cinema ? 1 : .4)), active:false, offset:0};
     });
     stage.addEventListener("pointermove", e => {
       if (!drag || drag.id !== e.pointerId) return;
