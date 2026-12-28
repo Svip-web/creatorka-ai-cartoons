@@ -111,6 +111,21 @@ section.stories {padding-block:48px;background:var(--paper)}
 .portraits button[aria-hidden=true] {pointer-events:none}
 .portraits button:focus-visible {outline-offset:-4px}
 .portrait {display:block;width:100%;height:100%;pointer-events:none}
+.portrait::before {
+  content:"";position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:76px;height:76px;border-radius:50%;border:2px solid #ffffffdc;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M5 4.25C5 2.35 7.05 1.16 8.7 2.1L21.05 9.85C22.65 10.81 22.65 13.19 21.05 14.15L8.7 21.9C7.05 22.84 5 21.65 5 19.75Z'/%3E%3C/svg%3E") center/34px 34px no-repeat,
+    linear-gradient(140deg,#ff474b,#ed102e 54%,#bf0522);
+  box-shadow:0 0 0 6px #ffffff38,0 6px 22px #80051a55;
+}
+@keyframes story-pulse {
+  0%,100% {transform:translate(-50%,-50%) scale(1);box-shadow:0 0 0 6px #ffffff38,0 6px 22px #80051a55}
+  50% {transform:translate(-50%,-50%) scale(1.09);box-shadow:0 0 0 14px #ffffff0d,0 7px 26px #e007305c}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .portraits button[aria-hidden=false]:not(:active) .portrait::before {animation:story-pulse 1.6s ease-in-out infinite}
+}
+.portraits button:active .portrait::before {transform:translate(-50%,-50%) scale(.94)}
 .portrait::after {content:"";position:absolute;inset:auto 0 0;height:28%;background:linear-gradient(transparent,#072623cc)}
 .portraits button b {position:absolute;left:20px;bottom:18px;right:12px;text-align:left}
 .story-nav {margin-top:15px;display:flex;align-items:center;justify-content:space-between;padding-inline:2px}

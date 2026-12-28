@@ -39,6 +39,11 @@
     const views = root.querySelector(".views");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const slideMs = 4000;
+    const spacing = cinema ? 100 : 96;
+    const smooth = value => {
+      const t = Math.min(1, Math.max(0, value));
+      return t * t * (3 - 2 * t);
+    };
     const saveData = navigator.connection?.saveData;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
     let reduceMotion = reduced.matches, wanted = !reduceMotion, manualPause = false, active = false;
@@ -91,6 +96,8 @@
       video.play().catch(() => {});
     }
     function render() {
+      // Ease through each focus point without stopping the strip.
+      const phase = cinema ? position : position - .24 * Math.sin(2 * Math.PI * position) / (2 * Math.PI);
       const nearest = Math.round(position);
       const current = wrap(nearest);
       if (current !== front) {
@@ -109,17 +116,16 @@
           poster.src = source(film, "jpg");
           count.textContent = films[film].views;
         }
-        const lane = n - position;
+        const lane = n - phase;
         const distance = Math.abs(lane);
-        const x = Math.min(distance, 1);
-        const side = x * x * (3 - 2 * x);
-        // Open a small gap as the two tilted frames exchange depth.
-        const shift = cinema ? lane * 100 : lane * 88.5 + Math.sign(lane) * 11 * Math.sin(x * Math.PI);
-        const angle = cinema ? 0 : Math.sign(lane) * side * 8;
-        const scale = cinema ? 1 : 1 - side * .15;
-        card.style.transform = "translate3d(" + (shift - 50) + "%,-50%,0) rotate(" + angle + "deg) scale(" + scale + ")";
-        const caption = Math.min(1, Math.max(0, (.72 - distance) / .27));
-        card.style.setProperty("--caption", caption.toFixed(3));
+        const depth = cinema ? 0 : smooth(distance);
+        // The two frames passing the centre must be upright and separated
+        // when they swap stacking order. Tilt only the outer part of the fan.
+        const angle = cinema ? 0 : Math.sign(lane) * 7 * smooth((distance - .5) * 2);
+        const y = -50 + 4 * depth;
+        card.style.transform = "translate3d(" + (lane * spacing - 50) + "%," + y + "%,0) rotate(" + angle + "deg) scale(" + (1 - depth * .16) + ")";
+        card.style.setProperty("--depth", depth.toFixed(3));
+        card.style.setProperty("--caption", smooth((.72 - distance) / .44).toFixed(3));
         card.toggleAttribute("data-front", slot === 0);
         card.toggleAttribute("data-side", Math.abs(slot) === 1);
         playback(item, active && wanted && (slot === 0 || (!saveData && !reduceMotion && distance < (cinema ? 1.15 : 1.92))));
@@ -193,7 +199,7 @@
     stage.addEventListener("pointerdown", e => {
       if (!e.isPrimary || e.button !== 0) return;
       drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:performance.now(), origin:position,
-              stride:Math.max(1, stage.clientWidth * (cinema ? 1 : .4)), active:false, offset:0};
+              stride:Math.max(1, cards[2].card.offsetWidth * spacing / 100), active:false, offset:0};
       refresh();
     });
     stage.addEventListener("pointermove", e => {

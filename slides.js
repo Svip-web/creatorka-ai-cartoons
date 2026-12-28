@@ -166,7 +166,8 @@
       clips.forEach((clip,i)=>{
         if (i!==active || !running) { clip.pause(); return; }
         if (!clip.getAttribute("src")) clip.src=clip.dataset.src;
-        if (clip.ended || clip.currentTime>=12.35) clip.currentTime=6.5;
+        // A returning preview may have only a fraction of its media fragment left.
+        if (clip.readyState && clip.paused) clip.currentTime=6.5;
         clip.muted = true;
         clip.play().catch(()=>{});
       });
