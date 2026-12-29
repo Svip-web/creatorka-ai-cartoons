@@ -25,7 +25,7 @@
 #signup .iti {display:block;width:100%;--iti-hover-color:#e7f8f4;--iti-border-color:#b8d9d4;--iti-icon-color:#45625e}
 #signup .iti__selected-country {border-radius:12px 0 0 12px;padding-right:9px}
 #signup .iti__selected-dial-code {font-size:15px;font-weight:550}
-#signup:has(.iti__selected-country[aria-expanded=true]) :is(#signup-title,label,.cta,.signup-policy,#signup-error,#signup-phone,.iti__selected-country) {visibility:hidden}
+#signup:has(.iti__selected-country[aria-expanded=true]) :is(#signup-title,label,.cta,#signup-error,#signup-phone,.iti__selected-country) {visibility:hidden}
 /* Keep the picker inside the native dialog, overriding the vendor's inline placement. */
 #signup .iti__country-selector {
   top:-108px!important;bottom:auto!important;background:white;overflow:hidden;
@@ -38,8 +38,6 @@
 #signup .cta {margin-top:20px;font-weight:700;font-size:clamp(13px,3.9vw,15px);min-height:54px}
 #signup .cta:disabled {opacity:.75;cursor:progress}
 #signup-error {color:#b11328;font-size:14px;line-height:19px;margin-top:12px}
-.signup-policy {text-align:center;color:var(--body);font-size:12px;line-height:18px;margin-top:14px}
-.signup-policy a {text-decoration:underline;text-underline-offset:3px;color:var(--teal)}
 #signup-success p {color:var(--body)}
 @media(max-width:359px),(max-height:550px) {
   #signup {padding:19px 16px 16px}
