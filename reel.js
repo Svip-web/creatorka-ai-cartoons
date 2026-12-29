@@ -17,8 +17,8 @@
   const total = films.length;
   const wrap = (n, size = total) => ((n % size) + size) % size;
   const number = n => String(n).padStart(2, "0");
-  const source = (i, type) => films[i].work === 0 ? "media/clip-08." + type
-    : "assets/work-" + number(films[i].work) + "." + (type === "jpg" ? "webp" : type);
+  const source = (i, type) => (films[i].work === 0 ? "media/clip-08"
+    : "assets/work-" + number(films[i].work)) + "." + type;
 
   document.querySelectorAll(".work[data-work]").forEach(card => {
     const film = films.find(f => f.work === Number(card.dataset.work));
@@ -48,6 +48,7 @@
       return t * t * (3 - 2 * t);
     };
     const saveData = navigator.connection?.saveData;
+    let ready = false, neighbors = false;
     let visible = !("IntersectionObserver" in window), awake = !document.hidden;
     let reduceMotion = reduced.matches, wanted = !reduceMotion, manualPause = false, active = false;
     let position = cinema ? 8 : 0, front = null;
@@ -72,11 +73,18 @@
       video.tabIndex = -1;
       video.preload = "none";
       video.style.opacity = "0";
-      video.addEventListener("playing", () => { video.style.opacity = "1"; });
-      video.addEventListener("error", () => { video.style.opacity = "0"; });
-      const badge = card.appendChild(views.cloneNode(true));
+      video.addEventListener("playing", () => {
+        video.style.opacity = "1";
+        neighbors = true;
+      });
+      video.addEventListener("error", () => { video.style.opacity = "0"; neighbors = true; });
+      const shade = card.appendChild(document.createElement("span"));
+      shade.className = "reel__shade";
+      const caption = card.appendChild(document.createElement("span"));
+      caption.className = "reel__caption";
+      const badge = caption.appendChild(views.cloneNode(true));
       badge.hidden = false;
-      return {card, poster, video, count:badge.querySelector("b"), film:null, playing:false};
+      return {card, poster, video, shade, caption, count:badge.querySelector("b"), film:null, playing:false};
     });
 
     function controls(i) {
@@ -108,17 +116,32 @@
       for (let slot = -2; slot <= 2; slot++) {
         const n = nearest + slot;
         const item = cards[wrap(n + 2, cards.length)];
-        const {card, poster, video, count} = item;
+        const {card, poster, video, shade, caption, count} = item;
         const film = wrap(n);
         if (film !== item.film) {
           playback(item, false);
           item.film = film;
           video.style.opacity = "0";
-          poster.src = source(film, "jpg");
+          item.covered = false;
           count.textContent = films[film].views;
         }
         const lane = n - position;
         const distance = Math.abs(lane);
+        if (item.rank !== slot) {
+          item.rank = slot;
+          card.toggleAttribute("data-front", slot === 0);
+          card.toggleAttribute("data-side", Math.abs(slot) === 1);
+        }
+        if (!item.covered && distance < 1.98) {
+          const cover = source(film, "webp");
+          if (poster.getAttribute("src") !== cover) poster.src = cover;
+          item.covered = true;
+        }
+        if (distance >= (cinema ? 1.25 : 1.84)) {
+          card.style.opacity = "0";
+          playback(item, false);
+          continue;
+        }
         const theta = lane * arcStep;
         const drop = cinema ? 0 : 1 - Math.cos(theta);
         const depth = drop / (drop + .085);
@@ -128,12 +151,10 @@
         // other when two cards pass the front at the same height.
         const angle = cinema ? 0 : lane * (3.8 + 11 * depth);
         card.style.transform = "translate3d(" + (x - 50) + "%," + (y - 50) + "%,0) rotate(" + angle + "deg) scale(" + (1 - depth * .28) + ")";
-        if (!cinema) card.style.opacity = smooth((1.84 - distance) / .42).toFixed(3);
-        card.style.setProperty("--depth", (depth * 1.55).toFixed(3));
-        card.style.setProperty("--caption", smooth((.72 - distance) / .44).toFixed(3));
-        card.toggleAttribute("data-front", slot === 0);
-        card.toggleAttribute("data-side", Math.abs(slot) === 1);
-        playback(item, active && wanted && (slot === 0 || (!saveData && !reduceMotion && distance < (cinema ? 1.15 : 1.92))));
+        card.style.opacity = cinema ? "1" : smooth((1.84 - distance) / .42).toFixed(3);
+        shade.style.opacity = (depth * .279).toFixed(3);
+        caption.style.opacity = smooth((.72 - distance) / .44).toFixed(3);
+        playback(item, active && ready && wanted && (slot === 0 || (neighbors && !saveData && !reduceMotion && distance < (cinema ? 1.15 : 1.43))));
       }
       if (cinema) root.style.setProperty("--elapsed", String(position - nearest + .5));
     }
@@ -281,6 +302,21 @@
     else reduced.addListener(motionChange);
 
     root.setAttribute("data-ready", "");
+    // Leave bandwidth for the three covers and fonts before streaming.
+    async function startVideo() {
+      // Finish laying out the type and painting the entering covers before
+      // starting the first decoder. A tap still works during the entrance.
+      await Promise.allSettled([document.fonts.ready, ...cards.filter(item => item.covered)
+        .map(item => item.poster.decode())]);
+      const entrance = root.getAnimations?.().filter(a => a.animationName === "draw") || [];
+      await Promise.allSettled(entrance.map(a => a.finished));
+      requestAnimationFrame(() => {
+        ready = true;
+        render();
+      });
+    }
+    if (document.readyState === "complete") startVideo();
+    else window.addEventListener("load", startVideo, {once:true});
     for (const button of [prev, next, toggle]) button.hidden = false;
     if ("IntersectionObserver" in window) {
       const watcher = new IntersectionObserver(entries => {

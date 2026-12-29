@@ -138,8 +138,7 @@
       const observer = new ResizeObserver(measure);
       observer.observe(scene);
       observer.observe(dock);
-    }
-    measure();
+    } else measure();
   }
 
   function storySlider(slider) {

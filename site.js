@@ -54,14 +54,33 @@
     if (!dockFrame) dockFrame = requestAnimationFrame(updateAction);
   }
   for (const event of ["scroll", "resize", "pageshow"]) window.addEventListener(event, queueDock, { passive:true });
-  updateAction();
+  queueDock();
+
+  // preload="none" does not defer video posters in most browsers.
+  const posters = document.querySelectorAll("video[data-poster],img[data-src]");
+  function showCover(clip) {
+    if (clip.tagName === "IMG") clip.src = clip.dataset.src;
+    else clip.poster = clip.dataset.poster;
+  }
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        const clip = entry.target;
+        near.unobserve(clip);
+        showCover(clip);
+      }
+    }, {rootMargin:"330px 0px"});
+    posters.forEach(clip => near.observe(clip));
+  } else {
+    posters.forEach(showCover);
+  }
 
   document.querySelectorAll("[data-work]").forEach(button => {
     button.setAttribute("aria-haspopup", "dialog");
     button.addEventListener("click", () => {
-      const base = "assets/work-" + button.dataset.work.padStart(2, "0");
-      player.poster = button.querySelector("video").poster;
-      player.src = base + ".mp4?v=studio11";
+      const preview = button.querySelector("video");
+      player.poster = preview.dataset.poster;
+      player.src = preview.dataset.src;
       error.hidden = true;
       cinema.showModal();
       player.play().catch(() => { if (player.error) error.hidden = false; });
@@ -85,7 +104,7 @@
     if (story.open) return;
     storyTitle.textContent = button.querySelector("b").innerText.replace("\n", ", ");
     storyError.hidden = true;
-    video.poster = button.querySelector("video").poster;
+    video.poster = button.querySelector("video").dataset.poster;
     video.src = "media/" + button.id + ".mp4";
     story.showModal();
     video.play().catch(() => { if (video.error) storyError.hidden = false; });
@@ -129,7 +148,7 @@
   const lessonClips = document.querySelectorAll("[data-lesson]");
   for (const button of lessonClips) {
     const clip = button.querySelector("video");
-    const name = button.querySelector(".pass-name").innerText.replace(/\s+/g," ");
+    const name = button.querySelector(".pass-name").innerHTML.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
     let wanted = !reduced.matches, visible = false;
     function reflect() {
       button.setAttribute("aria-pressed", String(!clip.paused));
@@ -197,8 +216,8 @@
 
   const topics = document.querySelector(".lesson-topics");
   const updateRail = () => topics.style.setProperty("--rail-height", topics.lastElementChild.offsetTop + "px");
-  updateRail();
   if ("ResizeObserver" in window) new ResizeObserver(updateRail).observe(topics);
+  else updateRail();
 
   if (!("IntersectionObserver" in window)) return;
   const appear = new IntersectionObserver(entries => {
@@ -258,10 +277,9 @@
   if ("ResizeObserver" in window) {
     const observer = new ResizeObserver(sizeStack);
     [heading, ...cards, dock].forEach(el=>observer.observe(el));
-  }
+  } else sizeStack();
   window.addEventListener("resize",sizeStack);
   reduced.addEventListener?.("change",sizeStack);
-  sizeStack();
 
   function compose() {
     frame = 0;
@@ -284,7 +302,7 @@
     }
     schedule();
   }, {rootMargin:"70px"});
-  for (const el of document.querySelectorAll(".hero, .perk-art, .mosaic, .lesson-audience")) active.observe(el);
+  for (const el of document.querySelectorAll(".perk-art, .mosaic, .lesson-audience")) active.observe(el);
   window.addEventListener("scroll", schedule, {passive:true});
   window.addEventListener("resize", schedule);
   reduced.addEventListener?.("change", schedule);

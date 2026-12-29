@@ -51,12 +51,43 @@
     });
   }
 
-  document.querySelector("[data-registration]").addEventListener("click", () => {
+  // Fetch the country picker only when the visitor approaches registration.
+  const trigger = document.querySelector("[data-registration]");
+  let phoneLibrary;
+  function loadPhone() {
+    if (phoneLibrary) return phoneLibrary;
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "assets/phone/css/intlTelInput.min.css";
+    const script = document.createElement("script");
+    script.src = "assets/phone/js/intlTelInputWithUtils.min.js";
+    phoneLibrary = Promise.all([style, script].map(el => new Promise((resolve, reject) => {
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    }))).catch(() => {
+      style.remove();
+      script.remove();
+      phoneLibrary = null;
+      throw new Error("Phone picker unavailable");
+    });
+    return phoneLibrary;
+  }
+  for (const type of ["pointerenter", "focus", "pointerdown"]) {
+    trigger.addEventListener(type, () => loadPhone().catch(() => {}), {passive:true});
+  }
+  trigger.addEventListener("click", async () => {
     dialog.showModal();
+    if (picker) return;
+    submit.disabled = true;
     try {
+      await loadPhone();
+      if (!dialog.open) return;
       preparePhone();
     } catch {
       showError("Не вдалося завантажити поле телефону. Оновіть сторінку.");
+    } finally {
+      submit.disabled = false;
     }
   });
 
@@ -144,7 +175,7 @@
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (pending || form.hidden) return;
+    if (pending || form.hidden || submit.disabled) return;
     showError("");
     let number;
     try {

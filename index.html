@@ -9,16 +9,11 @@
   <meta name="description" content="Безкоштовний онлайн-урок з Женею Коваленко про створення AI-мультфільмів для компаній та експертів. Програма, приклади робіт та історії учениць.">
   <link rel="icon" href="data:,">
   <script>if(new URLSearchParams(location.search).get("style")==="cinema")document.documentElement.classList.add("cinema")</script>
-  <link rel="stylesheet" href="site.css?v=signup21">
-  <link rel="stylesheet" href="assets/phone/css/intlTelInput.min.css">
-  <link rel="stylesheet" href="signup.css?v=signup22">
-  <link rel="stylesheet" href="reel.css?v=arc20">
-  <link rel="stylesheet" href="middle.css?v=stack15">
-  <script src="reel.js?v=arc20" defer></script>
-  <script src="site.js?v=signup21" defer></script>
-  <script src="slides.js?v=play19" defer></script>
-  <script src="assets/phone/js/intlTelInputWithUtils.min.js" defer></script>
-  <script src="signup.js?v=signup21" defer></script>
+  <link rel="preload" href="assets/Onest.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/PremiereSerif-Italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/work-05.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="main.min.css?v=21eda4d28a">
+  <script src="main.min.js?v=90b0d5457c" defer></script>
 </head>
 <body>
 <main>
@@ -46,7 +41,7 @@
     </div>
     <div class="reel__card reel__card--center">
       <img src="assets/work-05.webp" alt="" draggable="false" fetchpriority="high">
-      <video src="assets/work-05.mp4" poster="assets/work-05.webp" muted playsinline preload="none" aria-label="Мультфільм 1 із 9"></video>
+      <video muted playsinline preload="none" aria-label="Мультфільм 1 із 9"></video>
     </div>
     <div class="reel__card reel__card--right" aria-hidden="true">
       <img src="assets/work-08.webp" alt="" draggable="false">
@@ -78,13 +73,13 @@
         <button type="button" class="pass" data-lesson aria-pressed="false">
           <span class="pass-name"><small>Урок 1</small>Хто такі<br>AI-креатори</span>
           <span class="thumbnail">
-            <video src="media/trailer-1.mp4?v=studio11" poster="assets/trailer-1.webp?v=studio11" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <video src="media/trailer-1.mp4" data-poster="assets/trailer-1.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
           </span>
         </button>
         <button type="button" class="pass" data-lesson aria-pressed="false">
           <span class="pass-name"><small>Урок 2</small>Хто й за що<br>платить<br>AI-креаторам</span>
           <span class="thumbnail">
-            <video src="media/trailer-2.mp4?v=studio11" poster="assets/trailer-2.webp?v=studio11" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <video src="media/trailer-2.mp4" data-poster="assets/trailer-2.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
           </span>
         </button>
       </div>
@@ -99,22 +94,22 @@
     <h2 id="audience-heading">Якщо хоч один пункт <br class="lesson-break">про тебе — цей урок <br class="lesson-break"><span>для тебе</span></h2>
     <ol class="lesson-people" role="list">
       <li>
-        <span class="audience-icon" aria-hidden="true"><img src="assets/tiffany-globe.svg" alt="" width="22" height="22"></span>
+        <span class="audience-icon" aria-hidden="true"><img loading="lazy" data-src="assets/tiffany-globe.svg" alt="" width="22" height="22"></span>
         <h3>Ти в Європі й хочеш додатковий дохід</h3>
         <p>Працюєш, але грошей вистачає лише на базове. Хочеш <strong>заробляти в євро з дому</strong>, без вільної мови і без звільнення.</p>
       </li>
       <li>
-        <span class="audience-icon" aria-hidden="true"><img src="assets/tiffany-wallet.svg" alt="" width="22" height="22"></span>
+        <span class="audience-icon" aria-hidden="true"><img loading="lazy" data-src="assets/tiffany-wallet.svg" alt="" width="22" height="22"></span>
         <h3>Ти в Україні й хочеш «другу зарплату»</h3>
         <p>Основна робота є, але доходу мало. Хочеш отримувати <strong>замовлення від європейських клієнтів</strong> і заробляти у валюті.</p>
       </li>
       <li>
-        <span class="audience-icon" aria-hidden="true"><img src="assets/tiffany-image.svg" alt="" width="22" height="22"></span>
+        <span class="audience-icon" aria-hidden="true"><img loading="lazy" data-src="assets/tiffany-image.svg" alt="" width="22" height="22"></span>
         <h3>Ти вже створюєш картинки в нейромережах</h3>
         <p>Генеруєш фото для себе й друзів, але не розумієш, як <strong>перетворити це на професію</strong> і де знайти тих, хто заплатить.</p>
       </li>
       <li>
-        <span class="audience-icon" aria-hidden="true"><img src="assets/tiffany-speaker.svg" alt="" width="22" height="22"></span>
+        <span class="audience-icon" aria-hidden="true"><img loading="lazy" data-src="assets/tiffany-speaker.svg" alt="" width="22" height="22"></span>
         <h3>Ти SMM-ниця і хочеш підняти чек</h3>
         <p>Ведеш соцмережі клієнтам, але конкуренція росте, а ціни ні. Хочеш додати AI-відео та мультфільми до своїх послуг і <strong>брати за проєкт більше</strong>.</p>
       </li>
@@ -130,7 +125,7 @@
     </header>
     <ol class="lesson-topics" role="list">
       <li>
-        <img class="topic-art" src="assets/topic-creator.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
+        <img class="topic-art" data-src="assets/topic-creator.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
         <h3>Хто така <em class="unbroken">AI-креаторка</em> і скільки вона заробляє</h3>
         <p><strong>За одну роботу</strong> заробляє стільки, скільки на касі заробляють за місяць.</p>
       </li>
@@ -145,17 +140,17 @@
         <p>А в тебе на нього піде <strong>кілька годин.</strong></p>
       </li>
       <li>
-        <img class="topic-art" src="assets/topic-remote.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
+        <img class="topic-art" data-src="assets/topic-remote.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
         <h3>Як опанувати професію і працювати віддалено</h3>
         <p>Власні клієнти або робота в <strong>європейській компанії.</strong></p>
       </li>
       <li>
-        <img class="topic-art" src="assets/topic-storyboard.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
+        <img class="topic-art" data-src="assets/topic-storyboard.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
         <h3>Практика: як створюються <span class="unbroken">AI-мультфільми</span></h3>
         <p>Від ідеї до готового відео — <strong>на твоїх очах</strong> в онлайн-ефірі.</p>
       </li>
       <li class="lesson-examples">
-        <img class="topic-art" src="assets/topic-students.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
+        <img class="topic-art" data-src="assets/topic-students.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
         <h3>Кейси учениць: від нуля до <em>стабільного доходу</em></h3>
         <p>Мама в декреті — <strong>перші 320 €</strong> за 30 днів. SMM менеджер <strong>+400 €</strong> на місяць.</p>
       </li>
@@ -165,7 +160,7 @@
         <p><strong>10+ трендових тем</strong>, що набирають зараз охвати органічно.</p>
       </li>
       <li>
-        <img class="topic-art" src="assets/topic-travel.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
+        <img class="topic-art" data-src="assets/topic-travel.webp" width="96" height="104" alt="" loading="lazy" decoding="async">
         <h3>Як працювати з <span class="unbroken">будь-якої</span> точки світу та <em>бути незалежною</em></h3>
         <p>Година-дві на день, <strong>дохід у євро</strong> і без звільнення з основної роботи.</p>
       </li>
@@ -238,15 +233,15 @@
         <h3>AI-контент — ринок, який <span>зростає щодня</span></h3>
         <div class="market-clips">
           <button class="sample" data-work="3" type="button" aria-label="Дивитися відео — Піцерії та кафе">
-            <video class="autoclip" data-src="media/clip-07.mp4" poster="assets/work-03.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+            <video class="autoclip" data-src="assets/work-03.mp4" data-poster="assets/work-03.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
             Піцерії та<br>кафе
           </button>
           <button class="sample" data-work="2" type="button" aria-label="Дивитися відео — Салони краси">
-            <video class="autoclip" data-src="media/clip-02.mp4" poster="assets/work-02.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+            <video class="autoclip" data-src="assets/work-02.mp4" data-poster="assets/work-02.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
             Салони<br>краси
           </button>
           <button class="sample" data-work="1" type="button" aria-label="Дивитися відео — Великі бренди">
-            <video class="autoclip" data-src="media/clip-01.mp4" poster="assets/work-01.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+            <video class="autoclip" data-src="assets/work-01.mp4" data-poster="assets/work-01.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
             Великі<br>бренди
           </button>
         </div>
@@ -263,19 +258,19 @@
       <div class="story-slider" role="group" aria-roledescription="карусель" aria-label="Відгуки">
         <div class="portraits">
         <button type="button" id="story-1" data-story aria-label="Дивитись відгук — Карина, Іспанія" aria-haspopup="dialog">
-          <span class="portrait"><video class="story-preview" data-src="media/story-1.mp4#t=6.5,12.5" poster="assets/story-1.webp?v=studio11" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
+          <span class="portrait"><video class="story-preview" data-src="media/story-1.mp4#t=6.5,12.5" data-poster="assets/story-1.webp" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
           <b>Карина, Іспанія</b>
         </button>
         <button type="button" id="story-2" data-story aria-label="Дивитись відгук — Світлана, Чехія" aria-haspopup="dialog">
-          <span class="portrait"><video class="story-preview" data-src="media/story-2.mp4#t=6.5,12.5" poster="assets/story-2.webp?v=studio11" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
+          <span class="portrait"><video class="story-preview" data-src="media/story-2.mp4#t=6.5,12.5" data-poster="assets/story-2.webp" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
           <b>Світлана, Чехія</b>
         </button>
         <button type="button" id="story-3" data-story aria-label="Дивитись відгук — Ольга, Майнц" aria-haspopup="dialog">
-          <span class="portrait"><video class="story-preview" data-src="media/story-3.mp4#t=6.5,12.5" poster="assets/story-3.webp?v=studio11" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
+          <span class="portrait"><video class="story-preview" data-src="media/story-3.mp4#t=6.5,12.5" data-poster="assets/story-3.webp" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
           <b>Ольга, Майнц</b>
         </button>
         <button type="button" id="story-4" data-story aria-label="Дивитись відгук — Наталія" aria-haspopup="dialog">
-          <span class="portrait"><video class="story-preview" data-src="media/story-4.mp4#t=6.5,12.5" poster="assets/story-4.webp?v=studio11" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
+          <span class="portrait"><video class="story-preview" data-src="media/story-4.mp4#t=6.5,12.5" data-poster="assets/story-4.webp" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video></span>
           <b>Наталія</b>
         </button>
         </div>
@@ -293,31 +288,31 @@
       <h2 id="portfolio-heading">Які роботи ти <br>зможеш <span>створювати</span></h2>
       <div class="mosaic">
         <div class="pair"><button class="work work-1" type="button" data-work="1" aria-label="Дивитися відео «Побачення в ресторані»">
-          <video class="autoclip" data-src="media/clip-01.mp4" poster="assets/work-01.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-01.mp4" data-poster="assets/work-01.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button><button class="work work-4" type="button" data-work="4" aria-label="Дивитися відео «Коти роблять ремонт»">
-          <video class="autoclip" data-src="media/clip-04.mp4" poster="assets/work-04.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-04.mp4" data-poster="assets/work-04.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button></div>
         <div class="pair"><button class="work work-2" type="button" data-work="2" aria-label="Дивитися відео «Подарунок у бутику»">
-          <video class="autoclip" data-src="media/clip-02.mp4" poster="assets/work-02.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-02.mp4" data-poster="assets/work-02.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button><button class="work work-3" type="button" data-work="3" aria-label="Дивитися відео «Кошеня на кухні»">
-          <video class="autoclip" data-src="media/clip-07.mp4" poster="assets/work-03.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-03.mp4" data-poster="assets/work-03.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button></div>
         <div class="pair"><button class="work work-5" type="button" data-work="5" aria-label="Дивитися відео «Кіт у смокінгу»">
-          <video class="autoclip" data-src="media/clip-09.mp4" poster="assets/work-05.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-05.mp4" data-poster="assets/work-05.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button><button class="work work-7" type="button" data-work="7" aria-label="Дивитися відео «Різдвяна пригода»">
-          <video class="autoclip" data-src="media/clip-05.mp4" poster="assets/work-07.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-07.mp4" data-poster="assets/work-07.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button></div>
         <div class="pair"><button class="work work-6" type="button" data-work="6" aria-label="Дивитися відео «Снігове сафарі»">
-          <video class="autoclip" data-src="media/clip-03.mp4" poster="assets/work-06.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-06.mp4" data-poster="assets/work-06.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button><button class="work work-8" type="button" data-work="8" aria-label="Дивитися відео «Підводний світ»">
-          <video class="autoclip" data-src="media/clip-06.mp4" poster="assets/work-08.webp?v=studio11" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+          <video class="autoclip" data-src="assets/work-08.mp4" data-poster="assets/work-08.webp" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
           <span class="work-views" hidden><svg class="view-symbol" width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true"><path d="M2.35 3.52c0-1.46 1.4-2.17 2.57-1.5l8.37 4.98c1.19.7 1.19 2.24 0 2.96l-8.37 5.01c-1.17.69-2.57-.01-2.57-1.48Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg><b></b></span>
         </button></div>
       </div>
@@ -333,13 +328,13 @@
         <button type="button" class="pass" data-lesson aria-pressed="false">
           <span class="pass-name"><small>Урок 1</small>Хто такі<br>AI-креатори</span>
           <span class="thumbnail">
-            <video src="media/trailer-1.mp4?v=studio11" poster="assets/trailer-1.webp?v=studio11" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <video src="media/trailer-1.mp4" data-poster="assets/trailer-1.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
           </span>
         </button>
         <button type="button" class="pass" data-lesson aria-pressed="false">
           <span class="pass-name"><small>Урок 2</small>Хто й за що<br>платить<br>AI-креаторам</span>
           <span class="thumbnail">
-            <video src="media/trailer-2.mp4?v=studio11" poster="assets/trailer-2.webp?v=studio11" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <video src="media/trailer-2.mp4" data-poster="assets/trailer-2.webp" muted playsinline loop preload="none" aria-hidden="true"></video>
           </span>
         </button>
         </div>

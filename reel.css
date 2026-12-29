@@ -19,10 +19,11 @@
 }
 .views b,.work-views b {font-weight:650}
 .view-symbol {filter:drop-shadow(0 1px 2px #0008);width:1em;height:1.05em}
-.views {left:7%;bottom:5%;font-size:clamp(15px,4.35cqw,17px);opacity:var(--caption,0)}
+.views {left:7%;bottom:5%;font-size:clamp(15px,4.35cqw,17px)}
 .work-views {left:12px;bottom:12px;font-size:14px}
-.reel__card::before {content:"";position:absolute;z-index:1;inset:0;background:#082529;opacity:calc(.18 * var(--depth,0))}
-.reel__card::after {content:"";position:absolute;inset:auto 0 0;height:32%;background:linear-gradient(transparent,#081117b8);opacity:var(--caption,0)}
+.reel__shade,.reel__caption {position:absolute;z-index:1;inset:0;opacity:0;background:#082529}
+.reel__caption {z-index:2;background:linear-gradient(transparent 68%,#081117b8)}
+.reel[data-moving] :is(.reel__shade,.reel__caption) {will-change:opacity}
 .cinema .hero-grid {min-height:158cqw;grid-template-rows:max-content max-content 1fr;overflow:hidden;gap:12px;padding:28px 0 24px;color:#fff}
 .cinema .pitch,.cinema .hero-action {align-self:end}
 .cinema .hero header,.cinema .pitch p,.cinema h1,.cinema .pitch strong,.cinema .participants,.cinema .participants b {color:white}
